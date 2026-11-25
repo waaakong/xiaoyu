@@ -23,6 +23,13 @@ function lockIndex(index) {
 
 const instrument = accessPane.querySelector('.gate-instrument');
 
+// Each ring keeps drifting until its own alignment tween takes control.
+function spinIdleRings() {
+  gsap.to('.cal-outer', {rotation:'+=360',duration:84,ease:'none',repeat:-1});
+  gsap.to('.cal-middle', {rotation:'-=360',duration:64,ease:'none',repeat:-1});
+  gsap.to('.cal-inner', {rotation:'+=360',duration:48,ease:'none',repeat:-1});
+}
+
 function calibrateInstrument(click) {
   const dial = instrument.getBoundingClientRect();
   const pointer = click && click.detail > 0;
@@ -34,9 +41,9 @@ function calibrateInstrument(click) {
     .fromTo('.seal-wave', {xPercent:x*100,yPercent:y*100,scale:.025,opacity:.95},
       {xPercent:0,yPercent:0,scale:.98,duration:.96,ease:'power1.out'}, 0)
     .to('.seal-wave', {opacity:0,duration:.52}, .44)
-    .to('.cal-inner', {rotation:0,duration:.88}, .24)
-    .fromTo('.cal-middle', {rotation:222}, {rotation:120,duration:1.2,immediateRender:false}, .56)
-    .to('.cal-outer', {rotation:-60,duration:1.60}, .82)
+    .to('.cal-inner', {rotation:'0_short',duration:.88,overwrite:'auto'}, .24)
+    .to('.cal-middle', {rotation:'120_short',duration:1.2,overwrite:'auto'}, .56)
+    .to('.cal-outer', {rotation:'-60_short',duration:1.60,overwrite:'auto'}, .82)
     .fromTo('.cal-shadow', {x:0,y:0,xPercent:17,yPercent:-7},
       {xPercent:0,yPercent:0,duration:1.1,immediateRender:false}, 1.32)
     .to('.cal-corona', {opacity:.95,duration:.8}, 1.62);
@@ -92,7 +99,7 @@ function renderEmbers(time){embers?.draw(time)}
 
 function finishArrival(){
   if(finished)return;
-  finished=true;calibrationTimeline?.kill();arrivalSound.dispose();stopIntroAudio();introTimeline?.kill();gsap.ticker.remove(renderEmbers);embers?.dispose();exposure?.dispose();splash.hidden=true;
+  finished=true;calibrationTimeline?.kill();gsap.killTweensOf('.cal-ring');arrivalSound.dispose();stopIntroAudio();introTimeline?.kill();gsap.ticker.remove(renderEmbers);embers?.dispose();exposure?.dispose();splash.hidden=true;
   surfaces.forEach(surface=>surface.inert=false);loadStars(who);
   document.removeEventListener('keydown',arrivalKeys);
   dock.querySelector('.on')?.focus({preventScroll:true});
@@ -166,12 +173,14 @@ async function confirmArchive(click){
   } catch {
     if (finished) return;
     alignment.kill();
+    gsap.killTweensOf('.cal-ring');
     gsap.set('.cal-ring,.cal-shadow,.cal-corona,.cal-console,.seal-wave,.seal-nib', {clearProps:'transform,opacity'});
     calibrationMarks.forEach(mark => mark.classList.remove('is-locked'));
     accessPane.dataset.step = 'ready';
     calibrationStatus.textContent = '壁纸载入失败，可重试或跳过开场。';
     grant.disabled = false;
     confirmed = false;
+    spinIdleRings();
     grant.focus({preventScroll:true});
     return;
   }
@@ -202,6 +211,7 @@ if (!reduced.matches) {
 if(reduced.matches)finishArrival();
 else {
   accessPane.dataset.step = 'ready';
+  spinIdleRings();
   // Native button focus stays available without painting a focus ring on first launch.
   grant.focus({preventScroll:true,focusVisible:false});
 }
