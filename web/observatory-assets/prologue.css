@@ -22,13 +22,41 @@
 }
 #arrival[data-edition="campus"] #archive-gate { --light: #f1d6c8; --rim: #93828b; }
 #archive-gate::before {
-  content: ""; position: absolute; inset: 0; z-index: -2;
+  content: ""; position: absolute; inset: 0; z-index: -3;
   background: var(--startup-wall) 58% 36% / cover; opacity: .12; filter: saturate(.45);
 }
 #archive-gate::after {
-  content: ""; position: absolute; inset: 0; z-index: -1;
+  content: ""; position: absolute; inset: 0; z-index: -2;
   background: radial-gradient(ellipse at 33% 49%, transparent 10%, #09080d80 64%),
               linear-gradient(90deg,#08070cc9,transparent 38%,#0a090ebe 69%,#09080de8);
+}
+/* Two pre-rendered textures drift independently behind the instrument. */
+.gate-atmosphere {
+  position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+}
+.gate-atmosphere::before, .gate-atmosphere::after {
+  content: ""; position: absolute; inset: -7%;
+}
+.gate-atmosphere::before {
+  background: url("../media/arrival/rim-mist.webp") center / 100% 100% no-repeat;
+  opacity: .56;
+}
+.gate-atmosphere::after {
+  background: url("../media/arrival/drifting-dust.png") 0 0 / 600px 600px repeat;
+  mask-image: radial-gradient(ellipse at 50% 50%, transparent 28%, #0008 65%, #000 88%);
+  opacity: .62;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gate-atmosphere::before { animation: gate-mist-drift 19s ease-in-out -6s infinite alternate; }
+  .gate-atmosphere::after { animation: gate-dust-drift 26s ease-in-out -8s infinite alternate; }
+}
+@keyframes gate-mist-drift {
+  from { transform: translate(-2.8%,1.8%) rotate(-1deg); }
+  to { transform: translate(3%,-1.8%) rotate(1deg); }
+}
+@keyframes gate-dust-drift {
+  from { transform: translate(2.2%,2.8%); opacity: .46; }
+  to { transform: translate(-2.4%,-3%); opacity: .74; }
 }
 #archive-gate[hidden], #arrival-skip[hidden], #archive-gate [hidden] { display: none; }
 .cal-header {
