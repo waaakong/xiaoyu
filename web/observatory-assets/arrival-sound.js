@@ -59,14 +59,8 @@ function createArrivalSound(toggle) {
       src.start(t);src.stop(t+length+.01);
     }
     switch (name) {
-      case 'request':
-        note(440,440,.23,.28);note(990,1046,.34,.16,.12);
-        sweep(380,2300,1.42,.31,.3);
-        for (const d of [.5,.94,1.38,1.82]) note(735,710,.075,.10,d,'triangle');
-        break;
-      case 'granted':
-        note(784,784,.32,.25);note(1046,1046,.51,.21,.105);note(1568,1568,.72,.1,.205);
-        break;
+      case 'engage': sweep(340,1200,.32,.09);break;
+      case 'detent': note(1280,710,.062,.13,0,'triangle');note(2060,1810,.085,.06,.014);break;
       case 'assemble': sweep(1500,380,.75,.37);note(116,61,1.35,.36);sweep(330,2300,1.75,.21,.85);break;
       case 'color': sweep(680,2330,1.35,.25);note(220,330,1.3,.12);break;
       case 'close': sweep(1400,270,.78,.28);note(131,68,.78,.18);break;

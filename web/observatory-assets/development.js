@@ -40,6 +40,8 @@ function createArchiveFilm(canvas, contours, graphite, instrument) {
   const bounds=instrument.getBoundingClientRect();
   const origin={x:(bounds.left+bounds.width/2)/innerWidth,y:(bounds.top+bounds.height/2)/innerHeight,
     radius:bounds.width/(2*Math.min(innerWidth,innerHeight))};
+  const nib=instrument.querySelector('.mark-three').getBoundingClientRect();
+  const nibX=(nib.left+nib.width/2)/innerWidth, nibY=(nib.top+nib.height/2)/innerHeight;
   let previous=-1, width=0,height=0;
   function draw(t) {
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -63,11 +65,17 @@ function createArchiveFilm(canvas, contours, graphite, instrument) {
       const join=ease((front+band-tx)/(2*band)),loose=1-join;
       if(f.seed%idleStride && join<.12)continue;
       const angleOnRing=f.seed*2.39996323,ring=radius*(.78+.19*Math.abs(noise(f.seed)));
-      const sx=origin.x*w+Math.cos(angleOnRing)*ring,sy=origin.y*h+Math.sin(angleOnRing)*ring;
+      const sx=f.seed===0?nibX*w:origin.x*w+Math.cos(angleOnRing)*ring;
+      const sy=f.seed===0?nibY*h:origin.y*h+Math.sin(angleOnRing)*ring;
       const wanderX=tx+noise(f.seed+21)*w*.22+Math.sin(t*2+f.seed)*5;
       const wanderY=ty+noise(f.seed+33)*h*.31+Math.cos(t*2+f.seed)*5;
       const x=(sx+(wanderX-sx)*spread)*loose+tx*join,y=(sy+(wanderY-sy)*spread)*loose+ty*join;
       const angle=noise(f.seed+81)*2.7*loose,scale=cover*(.29+.71*join),cs=Math.cos(angle)*scale,sn=Math.sin(angle)*scale;
+      // The released index is the leading stroke while the rest of the ink lifts off the dial.
+      if(f.seed===0 && t<.65){
+        ctx.save();ctx.globalAlpha=1-spread;ctx.strokeStyle='#ddc9ef';ctx.lineWidth=2;
+        const lead=new Path2D();lead.moveTo(x,y-5*loose);lead.lineTo(x,y+5*loose);ctx.stroke(lead);ctx.restore();
+      }
       for(let j=0;j<f.shape.length;j+=2){const dx=f.shape[j]-f.x,dy=f.shape[j+1]-f.y;
         const px=x+dx*cs-dy*sn,py=y+dx*sn+dy*cs;if(j)ctx.lineTo(px,py);else ctx.moveTo(px,py)}
     }

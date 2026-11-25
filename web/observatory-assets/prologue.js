@@ -3,37 +3,42 @@ const skip=document.getElementById('arrival-skip');
 const grant=document.getElementById('access-grant');
 const surfaces=[dock,document.querySelector('.window-tools'),document.querySelector('main')];
 const archiveName=profiles[who].name || '伊蕾希娅';
-const editionName=variants[who]+' · '+titles[who];
 const $film=selector=>splash.querySelector(selector);
 let introTimeline,finished=false,confirmed=false,embers,exposure;
 const soundToggle=document.getElementById('arrival-sound');
 const arrivalSound=createArrivalSound(soundToggle);
-let accessStep=0;
 surfaces.forEach(surface=>surface.inert=true);
 const accessPane = document.getElementById('archive-gate');
 const gateSkip = document.getElementById('access-skip');
 splash.dataset.edition = who === 0 ? 'eclipse' : 'campus';
-const gatePhases = [
-  {step:'access', title:'申请访问', label:'ACCESS REQUEST', log:'等待申请', hint:'调阅当前人格的本机档案。'},
-  {step:'verify', title:'核验进行中', label:'IDENTITY VERIFICATION', log:'核对中', hint:''},
-  {step:'open', title:'权限已开放', label:'ACCESS GRANTED', log:'已开放', hint:'本机档案已就绪。'}
-];
-function showGateStep(index) {
-  accessStep = index;
-  const phase = gatePhases[index];
-  accessPane.dataset.step = phase.step;
-  $film('.gate-mode').textContent = phase.label;
-  $film('#access-title').textContent = phase.title;
-  $film('#gate-phase').textContent = '0'+(index+1)+' / 03';
-  $film('#gate-log-state').textContent = phase.log;
-  $film('#gate-prompt').textContent = editionName;
-  $film('#gate-invite').textContent = phase.hint;
-  $film('#gate-identity').hidden = index!==1;
-  grant.hidden = index!==0;
-  for(const [i,item] of accessPane.querySelectorAll('.gate-chain li').entries()){
-    item.classList.toggle('is-done',i<index);
-    if(i===index)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');
-  }
+const calibrationStatus = document.getElementById('cal-status');
+const calibrationMarks = accessPane.querySelectorAll('.cal-mark');
+let calibrationTimeline;
+
+function lockIndex(index) {
+  calibrationMarks[index].classList.add('is-locked');
+  calibrationStatus.textContent = index === 2 ? '月蚀对齐' : '星位对齐　' + (index + 1) + ' / 3';
+  arrivalSound.cue('detent');
+}
+
+function calibrateInstrument() {
+  calibrationTimeline = gsap.timeline({defaults:{ease:'power2.inOut'}});
+  calibrationTimeline
+    .to('.cal-outer', {rotation:-60, duration:1.1}, 0)
+    .fromTo('.cal-middle', {rotation:222}, {rotation:120,duration:1.5,immediateRender:false}, .22)
+    .to('.cal-inner', {rotation:0, duration:1.86}, .56)
+    .to('.cal-corona', {opacity:.88,duration:.85}, 1.76)
+    .fromTo('.cal-shadow', {x:0,y:0,xPercent:17,yPercent:-7},
+      {xPercent:0,yPercent:0,duration:1,immediateRender:false}, 1.55);
+  [1.1, 1.72, 2.42].forEach((time, index) => {
+    calibrationTimeline.call(() => lockIndex(index), [], time);
+  });
+  calibrationTimeline
+    .call(() => { void speakStage('granted'); }, [], 2.5)
+    .to('.mark-three', {scaleY:1.5, duration:.55}, 2.52)
+    .to('.cal-console', {opacity:.4, duration:.48}, 3.05)
+    .to('.mark-three', {scaleY:1, duration:.32}, 3.32);
+  return calibrationTimeline;
 }
 let strokeData={width:2120,height:1194,paths:[]};
 async function prepareStrokes(){
@@ -77,7 +82,7 @@ function renderEmbers(time){embers?.draw(time)}
 
 function finishArrival(){
   if(finished)return;
-  finished=true;arrivalSound.dispose();stopIntroAudio();introTimeline?.kill();gsap.ticker.remove(renderEmbers);embers?.dispose();exposure?.dispose();splash.hidden=true;
+  finished=true;calibrationTimeline?.kill();arrivalSound.dispose();stopIntroAudio();introTimeline?.kill();gsap.ticker.remove(renderEmbers);embers?.dispose();exposure?.dispose();splash.hidden=true;
   surfaces.forEach(surface=>surface.inert=false);loadStars(who);
   document.removeEventListener('keydown',arrivalKeys);
   dock.querySelector('.on')?.focus({preventScroll:true});
@@ -98,7 +103,7 @@ function playFilm(){
   let welcomeDone=Promise.resolve();
   const iris={radius:105},filmClock={time:0};
   const canvas=$film('#archive-film');
-  exposure=createArchiveFilm(canvas,strokeData,images[2],$film('.gate-instrument'));
+  exposure=createArchiveFilm(canvas,strokeData,graphitePlate,$film('.gate-instrument'));
   exposure.draw(0);
   introTimeline=gsap.timeline({defaults:{ease:'power2.inOut'},onComplete:finishArrival});
   arrivalSound.cue('assemble');
@@ -137,53 +142,61 @@ function playFilm(){
 }
 
 async function confirmArchive(){
-  if(finished || confirmed)return;
-  confirmed=true;
-  arrivalSound.unlock();arrivalSound.cue('request');
+  if (finished || confirmed) return;
+  confirmed = true;
+  accessPane.dataset.step = 'calibrating';
+  grant.disabled = true;
+  calibrationStatus.textContent = '正在校准';
   gateSkip.focus({preventScroll:true});
-  showGateStep(1);
-  try{
-    await Promise.all([images[0].decode(),images[1].decode(),new Promise(resolve=>setTimeout(resolve,2200))]);
-  }catch{
-    if(finished)return;
-    confirmed=false;
-    showGateStep(0);
-    $film('#gate-invite').textContent='档案图像未能载入，可以重试或跳过开场。';
+  arrivalSound.unlock();
+  arrivalSound.cue('engage');
+  const alignment = calibrateInstrument();
+  try {
+    await Promise.all([alignment.then(), colorPlate.decode()]);
+  } catch {
+    if (finished) return;
+    alignment.kill();
+    gsap.set('.cal-ring,.cal-shadow,.cal-corona,.cal-console,.mark-three', {clearProps:'transform,opacity'});
+    calibrationMarks.forEach(mark => mark.classList.remove('is-locked'));
+    accessPane.dataset.step = 'ready';
+    calibrationStatus.textContent = '壁纸载入失败，可重试或跳过开场。';
+    grant.disabled = false;
+    confirmed = false;
     grant.focus({preventScroll:true});
     return;
   }
-  if(finished)return;
-  showGateStep(2);arrivalSound.cue('granted');
-  await Promise.all([
-    speakStage('granted'),
-    new Promise(resolve=>setTimeout(resolve,1450)),
-    Promise.race([Promise.allSettled([images[2].decode(),strokeReady]),new Promise(resolve=>setTimeout(resolve,1450))])
-  ]);
-  if(finished)return;
-  skip.hidden=false;
-  accessPane.inert=true;
+  if (finished) return;
+  skip.hidden = false;
+  accessPane.inert = true;
   skip.focus({preventScroll:true});
   playFilm();
 }
-const images=[$film('#film-color'),$film('#film-avatar'),$film('#film-graphite')];
-images[2].src='media/arrival/'+who+'-'+wallChoices[who]+'-ink.webp';
-images[0].src=art[who];images[1].src='media/arrival/avatar-'+who+'.webp';
-splash.style.setProperty('--startup-wall','url('+images[0].src+')');
+const colorPlate = $film('#film-color');
+const graphitePlate = $film('#film-graphite');
+graphitePlate.src = 'media/arrival/'+who+'-'+wallChoices[who]+'-ink.webp';
+colorPlate.src = art[who];
+splash.style.setProperty('--startup-wall','url('+colorPlate.src+')');
 $film('#access-name').textContent=archiveName;
 $film('#access-id').textContent = who === 0 ? 'EV–0001' : 'EV–0002';
 $film('#gate-edition-title').textContent = titles[who];
-$film('#gate-archive').textContent = titles[who];
-$film('#gate-avatar').src = images[1].src;
+grant.addEventListener('pointerdown', event => {
+  const bounds = grant.getBoundingClientRect();
+  grant.style.setProperty('--press-x',(event.clientX-bounds.left)+'px');
+  grant.style.setProperty('--press-y',(event.clientY-bounds.top)+'px');
+});
 skip.hidden = true;
 document.addEventListener('keydown',arrivalKeys);
 skip.onclick=gateSkip.onclick=finishArrival;
 grant.onclick=()=>confirmArchive().catch(finishArrival);
 reduced.addEventListener('change',()=>{if(reduced.matches)finishArrival()});
-syncProfiles().then(()=>{if(!finished&&accessStep<2)$film('#access-name').textContent=profiles[who].name}).catch(()=>{});
-const strokeReady = reduced.matches ? Promise.resolve() : prepareStrokes().catch(()=>null);
+syncProfiles().then(()=>{if(!finished)$film('#access-name').textContent=profiles[who].name}).catch(()=>{});
+if (!reduced.matches) {
+  void prepareStrokes().catch(()=>{});
+  void graphitePlate.decode().catch(()=>{});
+}
 if(reduced.matches)finishArrival();
 else {
-  showGateStep(0);
+  accessPane.dataset.step = 'ready';
   // Native button focus stays available without painting a focus ring on first launch.
   grant.focus({preventScroll:true,focusVisible:false});
 }
