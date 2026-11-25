@@ -4,7 +4,6 @@
 .film-art,.film-art img,.film-shade,.sigil-scene,.film-end,#ember-field{position:absolute;inset:0;width:100%;height:100%}
 .film-art img{object-fit:cover;object-position:58% 36%}.film-art,.sigil-scene,.film-end,#ember-field,#film-color,.film-shade{opacity:0}
 .film-shade{background:linear-gradient(0deg,#140f23a3,transparent 60%),radial-gradient(ellipse,transparent 25%,#14091f94 100%)}
-#arrival-skip{position:absolute;right:clamp(24px,5vw,84px);bottom:clamp(20px,5vh,50px);z-index:4;padding:7px 15px;border-radius:20px;color:white;background:#261d2cc9;border:1px solid #c9b7c68a;font-size:12px}
 #ember-field{overflow:hidden;pointer-events:none}#ember-field canvas{position:absolute;inset:0;width:100%;height:100%}
 .sword-ray{position:absolute;width:64vmax;height:2px;left:-10vmax;bottom:25%;transform:rotate(-44deg);background:linear-gradient(90deg,transparent,#d6aaff70 28%,#fff4df 51%,#dbc3ffb0 68%,transparent);box-shadow:0 0 13px #c4a0ffb3;filter:drop-shadow(0 0 4px #fbe9ff)}
 .film-end{display:grid;place-items:center;text-align:center;text-shadow:0 3px 22px #201421;color:#fff5e9}
@@ -54,7 +53,7 @@
 .cal-limb::before { content: ""; position: absolute; inset: 3%; border-radius: 50%;
   background: repeating-conic-gradient(from -1deg,#c4b6cf 0 2deg,transparent 2deg 30deg);
   mask: radial-gradient(circle closest-side,transparent 98%,black 98.5%); }
-.cal-corona { position: absolute; inset: 30%; border-radius: 50%; opacity: 0;
+.cal-corona { position: absolute; inset: 26%; border-radius: 50%; opacity: 0;
   background: radial-gradient(closest-side,transparent 68%,var(--light) 74%,#ab8fba60 78%,transparent 100%); }
 .cal-ring { border: 1px solid var(--rim); }
 .cal-ring i { position: absolute; left: calc(50% - 3px); top: -3px; width: 6px; height: 6px; transform: rotate(45deg); background: var(--silver); }
@@ -76,45 +75,48 @@
 #access-title { margin: 0; color: #eee8f1; font: 400 clamp(40px,4.8vw,84px)/1.23 "Songti SC","STSong",SimSun,serif; letter-spacing: .12em; }
 .cal-persona { color: #bcb4c4; font-size: 14px; line-height: 1.6; margin: 15px 0 0; overflow-wrap: anywhere; }
 .cal-divider { color: #796c86; margin: 0 6px; }
-.cal-action { margin-top: clamp(23px,4vh,50px); }
 #access-grant {
-  display: inline-flex; align-items: center; gap: 18px; min-height: 48px;
-  position: relative; margin: 0; padding: 0 15px 0 19px;
-  border: 1px solid #a594aa8c; border-radius: 7px; color: #eee7f1;
-  background: linear-gradient(176deg,#49404f 0%,#28232d 17%,#211e26 58%,#302b35 99%);
-  box-shadow: inset 0 1px #f4e8ff32, inset 0 -2px #0d0a10, 0 3px 10px #0504087a;
-  font: 500 14px/1.4 "Microsoft YaHei UI",sans-serif; letter-spacing: .09em;
-  cursor: pointer; transition: border-color .18s, color .18s;
+  position: absolute; inset: 32%; width: 36%; height: 36%; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: transparent; cursor: pointer; pointer-events: auto; color: #e9e2ee;
+  font: 500 clamp(12px,1.05vw,16px)/1.4 "Microsoft YaHei UI",sans-serif;
 }
-.trigger-socket { position: relative; width: 26px; height: 3px; background: #0e0c12; border-bottom: 1px solid #a699ae66; }
-.trigger-gem { position: absolute; top: -3px; left: 13px; width: 9px; height: 9px; rotate: 45deg;
-  background: linear-gradient(135deg,#fff3ff,var(--light) 45%,#967ca3 47%,#766382);
-  box-shadow: 0 0 7px #c4a6e766; transition: filter .16s; }
-.trigger-grip { width: 15px; height: 16px; transform: skewX(-19deg);
-  background: repeating-linear-gradient(90deg,#ac9fb160 0 1px,#0f0c13 1px 2px,transparent 2px 5px); }
-#access-grant:enabled:is(:hover,:focus-visible) { border-color: var(--light); }
-#access-grant:enabled:is(:hover,:focus-visible) .trigger-gem { filter: brightness(1.3); }
+#access-grant .cal-sun { inset: 0; overflow: hidden; border-radius: inherit; }
+#access-grant .cal-shadow {
+  background: radial-gradient(ellipse at 63% 36%,#302936 0%,#17141d 55%,#100e15 85%);
+}
+#access-grant::after { content: ""; position: absolute; inset: -4px; border-radius: 50%;
+  border: 1px solid var(--light); opacity: .22; transition: opacity .22s ease-out; }
+#access-grant:enabled:is(:hover,:focus-visible)::after { opacity: .95; }
+#access-grant:focus-visible { outline: 1px solid var(--light); outline-offset: 7px; }
 #access-grant:disabled { cursor: default; }
-.cal-string { position: absolute; z-index: 1; pointer-events: none; height: 1px;
-  transform-origin: left center; visibility: hidden; }
-.cal-string i { position: absolute; inset: 0; transform-origin: left center;
-  background: linear-gradient(90deg,transparent,var(--rim) 18%,var(--light) 83%,#fff2ff);
-  box-shadow: 0 0 4px var(--light); }
-.cal-string::after { content: ""; position: absolute; right: -3px; top: -3px; width: 6px; height: 6px;
-  border: 1px solid var(--light); transform: rotate(45deg); opacity: 0; }
-.cal-string.is-connected::after { opacity: 1; }
-.cal-mark.is-locked { animation: cal-catch .2s ease-out; }
-@keyframes cal-catch { from { filter: brightness(1.7); } to { filter: brightness(1); } }
-#cal-status { min-height: 1.5em; margin: 12px 0 0; color: #c9bace; font: 12px/1.5 "Microsoft YaHei UI",sans-serif; }
-#access-skip { position: absolute; right: 6%; bottom: 4%; padding: 8px 12px; border: 0; color: #cec5d6; background: transparent; font: inherit; font-size: 13px; cursor: pointer; }
-#access-skip kbd { margin-left: 6px; color: #a59baa; }
-#archive-gate button:focus-visible { outline: 2px solid var(--light); outline-offset: 4px; }
+.seal-engraving { position: absolute; top: 23%; font: 400 clamp(23px,4vh,48px)/1 Georgia,serif;
+  color: var(--light); text-shadow: 0 0 14px #c5a7dd60; pointer-events: none; }
+.seal-label { position: absolute; bottom: 18%; letter-spacing: .13em; text-shadow: 0 1px 4px #09070d; }
+.seal-wave { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%;
+  margin: -50% 0 0 -50%; border-radius: 50%; border: 1px solid var(--light); opacity: 0;
+  box-shadow: inset 0 0 6px #dac2ed35; pointer-events: none; }
+.seal-nib { position: absolute; top: 32%; left: 50%; width: 2px; height: 12px;
+  margin: -6px 0 0 -1px; opacity: 0; background: #ecddf4; border-radius: 50%;
+  box-shadow: 0 0 7px var(--light); pointer-events: none; }
+#cal-status { min-height: 1.5em; margin: 18px 0 0; color: #c9bace; font: 12px/1.5 "Microsoft YaHei UI",sans-serif; }
+#access-skip, #arrival-skip {
+  position: absolute; z-index: 6; right: clamp(18px,4vw,64px); bottom: clamp(12px,3vh,30px);
+  min-width: 54px; min-height: 44px; padding: 0 6px; appearance: none;
+  background: transparent; border: 0; border-radius: 0; outline: none; box-shadow: none;
+  color: #aba4b2; opacity: .73; font: 12px/1.4 "Microsoft YaHei UI",sans-serif;
+  cursor: pointer; text-shadow: 0 1px 3px #120e19; transition: color .18s;
+}
+#access-skip kbd, #arrival-skip kbd { margin-left: 3px; font: 10px Consolas,monospace; }
+#arrival :is(#access-skip,#arrival-skip):is(:hover,:focus-visible) {
+  color: #f3ecf7; opacity: 1; text-decoration: underline; text-underline-offset: 4px;
+}
 @media (max-aspect-ratio: 1/1) {
   .cal-layout { grid-template-columns: 1fr; align-content: center; gap: 3vh; }
   .gate-instrument { width: min(52vw,36vh); }
   .cal-console { text-align: center; padding: 0; border: 0; }
   .cal-edition { justify-content: center; }
-  .cal-action { margin-top: 12px; }
+
 }
 /* The opaque drawing and the desaturated print uncover the same registered image. */
 .film-art{overflow:hidden;background:#171120}

@@ -5,35 +5,37 @@
   <div id="archive-gate" role="dialog" aria-modal="true" aria-labelledby="access-title">
     <div class="cal-header"><i aria-hidden="true">☾</i> 月蚀观测台</div>
     <div class="cal-layout">
-      <div class="gate-instrument" aria-hidden="true">
+      <div class="gate-instrument">
         <div class="cal-limb"></div>
         <div class="cal-ring cal-outer"><i></i></div>
         <div class="cal-ring cal-middle"><i></i></div>
         <div class="cal-ring cal-inner"><i></i></div>
         <div class="cal-orbit"></div>
         <div class="cal-corona"></div>
-        <div class="cal-sun"><div class="cal-shadow"></div></div>
-        <span class="cal-mark mark-one"></span><span class="cal-mark mark-two"></span>
-        <span class="cal-mark mark-three"></span>
+        <button id="access-grant" type="button">
+          <span class="cal-sun" aria-hidden="true"><i class="cal-shadow"></i></span>
+          <span class="seal-engraving" aria-hidden="true">✧</span>
+          <span class="seal-label">校准星仪</span>
+        </button>
+        <i class="seal-wave" aria-hidden="true"></i>
+        <i class="seal-nib" aria-hidden="true"></i>
+        <span class="cal-mark mark-three"></span><span class="cal-mark mark-two"></span>
+        <span class="cal-mark mark-one"></span>
       </div>
       <div class="cal-console">
         <p class="cal-edition"><span id="gate-edition-title"></span><span id="access-id"></span></p>
         <h1 id="access-title">月蚀校准</h1>
         <p class="cal-persona"><span id="access-name"></span><span class="cal-divider"> / </span>月相观测</p>
-        <div class="cal-action">
-          <button id="access-grant" type="button"><span class="trigger-socket" aria-hidden="true"><i class="trigger-gem"></i></span>校准星仪<span class="trigger-grip" aria-hidden="true"></span></button>
-          <p id="cal-status" role="status"></p>
-        </div>
+        <p id="cal-status" role="status"></p>
       </div>
     </div>
-    <div class="cal-string" aria-hidden="true"><i></i></div>
-    <button id="access-skip" type="button">跳过开场 <kbd>Esc</kbd></button>
+    <button id="access-skip" type="button">跳过 <kbd>Esc</kbd></button>
   </div>
   <div id="ember-field" aria-hidden="true"><div class="sword-ray"></div></div>
   <div class="film-end" aria-hidden="true"><div class="film-signature"><small id="film-greeting"></small><span>VESPER ECLIPSE</span></div></div>
   <div class="iris-rim" aria-hidden="true"></div>
   <button id="arrival-sound" hidden type="button" aria-pressed="true">开场音效 · 开</button>
-  <button id="arrival-skip" type="button">跳过　Esc</button>
+  <button id="arrival-skip" type="button">跳过 <kbd>Esc</kbd></button>
 </section><dialog id="close-sheet" aria-labelledby="close-heading">
   <form method="dialog" class="close-panel">
     <div class="close-top"><span class="close-emblem" aria-hidden="true">☾</span><button type="submit" value="cancel" class="close-cross" aria-label="取消">×</button></div>

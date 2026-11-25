@@ -40,7 +40,7 @@ function createArchiveFilm(canvas, contours, graphite, instrument) {
   const bounds=instrument.getBoundingClientRect();
   const origin={x:(bounds.left+bounds.width/2)/innerWidth,y:(bounds.top+bounds.height/2)/innerHeight,
     radius:bounds.width/(2*Math.min(innerWidth,innerHeight))};
-  const nib=instrument.querySelector('.mark-three').getBoundingClientRect();
+  const nib=instrument.querySelector('.seal-nib').getBoundingClientRect();
   const nibX=(nib.left+nib.width/2)/innerWidth, nibY=(nib.top+nib.height/2)/innerHeight;
   let previous=-1, width=0,height=0;
   function draw(t) {
