@@ -90,8 +90,6 @@
 #access-grant:enabled:is(:hover,:focus-visible)::after { opacity: .95; }
 #access-grant:focus-visible { outline: 1px solid var(--light); outline-offset: 7px; }
 #access-grant:disabled { cursor: default; }
-.seal-engraving { position: absolute; top: 23%; font: 400 clamp(23px,4vh,48px)/1 Georgia,serif;
-  color: var(--light); text-shadow: 0 0 14px #c5a7dd60; pointer-events: none; }
 .seal-label { position: absolute; bottom: 18%; letter-spacing: .13em; text-shadow: 0 1px 4px #09070d; }
 .seal-wave { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%;
   margin: -50% 0 0 -50%; border-radius: 50%; border: 1px solid var(--light); opacity: 0;
