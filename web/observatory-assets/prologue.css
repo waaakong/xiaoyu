@@ -57,9 +57,9 @@
   background: radial-gradient(closest-side,transparent 68%,var(--light) 74%,#ab8fba60 78%,transparent 100%); }
 .cal-ring { border: 1px solid var(--rim); }
 .cal-ring i { position: absolute; left: calc(50% - 3px); top: -3px; width: 6px; height: 6px; transform: rotate(45deg); background: var(--silver); }
-.cal-outer { inset: 6%; border-style: solid dashed solid solid; transform: rotate(-150deg); }
-.cal-middle { inset: 12%; border-color: #c3b6ca7a; transform: rotate(222deg); }
-.cal-inner { inset: 18%; border-color: #b6a4c47d; transform: rotate(-108deg); }
+.cal-outer { inset: 6%; border-style: solid dashed solid solid; transform: rotate(-48deg); }
+.cal-middle { inset: 12%; border-color: #c3b6ca7a; transform: rotate(129deg); }
+.cal-inner { inset: 18%; border-color: #b6a4c47d; transform: rotate(-12deg); }
 .cal-orbit { inset: 29% 8%; transform: rotate(-28deg); border: 1px solid #b6a0cc60; }
 .cal-sun { inset: 35%; background: radial-gradient(at 25% 25%,#efe3f3,#a69cac 37%,#5d5668 68%,#34303c);
   box-shadow: 0 0 1px 1px #d7c7dd, 0 0 36px #aa8ac02e; }
@@ -99,6 +99,24 @@
 .seal-nib { position: absolute; top: 32%; left: 50%; width: 2px; height: 12px;
   margin: -6px 0 0 -1px; opacity: 0; background: #ecddf4; border-radius: 50%;
   box-shadow: 0 0 7px var(--light); pointer-events: none; }
+/* The index spans ±15°; its centreline is the outer ring's lock point. */
+.vernier { width: min(100%, 224px); margin-top: clamp(18px,3vh,32px); }
+.vernier-heading { display: flex; justify-content: space-between; align-items: baseline;
+  color: #b6aebf; font: 12px/1.4 "Microsoft YaHei UI",sans-serif; }
+.vernier-value { color: var(--light); font: 13px/1.4 Consolas,monospace; font-variant-numeric: tabular-nums; }
+.vernier-scale { position: relative; height: 21px; margin: 6px 0 0; border-bottom: 1px solid #988ba06d; }
+.vernier-scale::before { content: ""; position: absolute; inset: auto 0 0; height: 5px;
+  background: repeating-linear-gradient(90deg,#988ba082 0 1px,transparent 1px calc(100% / 30)); }
+.vernier-scale::after { content: ""; position: absolute; height: 11px; bottom: 0; left: 50%; border-left: 1px solid #e1d6e8; }
+.vernier-carriage { position: absolute; inset: 0; pointer-events: none; }
+.vernier-carriage::after { content: ""; position: absolute; left: calc(50% - 3.5px); bottom: 12px;
+  width: 7px; height: 6px; clip-path: polygon(0 0,100% 0,50% 100%); background: var(--light); }
+@media (max-aspect-ratio: 1/1) { .vernier { margin-inline: auto; } }
+.seal-label { padding: 2px clamp(5px,.65vw,11px); border-radius: 3px;
+  background: linear-gradient(180deg,#332c3b,#201c26); box-shadow: inset 0 1px #c8bdd24a,0 2px #09080d;
+  transition: transform .1s ease-out, box-shadow .1s ease-out; }
+#access-grant:active .seal-label, [data-step="calibrating"] .seal-label {
+  transform: translateY(2px); box-shadow: inset 0 1px 2px #08070d; }
 #cal-status { min-height: 1.5em; margin: 18px 0 0; color: #c9bace; font: 12px/1.5 "Microsoft YaHei UI",sans-serif; }
 #access-skip, #arrival-skip {
   position: absolute; z-index: 6; right: clamp(18px,4vw,64px); bottom: clamp(12px,3vh,30px);

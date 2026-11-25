@@ -18,10 +18,23 @@ let calibrationTimeline;
 function lockIndex(index) {
   calibrationMarks[index].classList.add('is-locked');
   calibrationStatus.textContent = index === 2 ? '月蚀对齐' : '星位对齐　' + (index + 1) + ' / 3';
-  arrivalSound.cue('detent');
+  if (index === 2) arrivalSound.cue('detent');
 }
 
 const instrument = accessPane.querySelector('.gate-instrument');
+
+const outerRing = instrument.querySelector('.cal-outer');
+const outerLockAngle = -60;
+const vernierValue = accessPane.querySelector('.vernier-value');
+const moveVernier = gsap.quickSetter('.vernier-carriage', 'xPercent');
+
+function syncVernier() {
+  const error = Number(gsap.getProperty(outerRing, 'rotation')) - outerLockAngle;
+  moveVernier(error / 30 * 100);
+  const tenths = Math.round(error * 10) / 10;
+  vernierValue.textContent = (tenths > 0 ? '+' : '') + tenths.toFixed(1) + '°';
+}
+syncVernier();
 
 function calibrateInstrument(click) {
   const dial = instrument.getBoundingClientRect();
@@ -36,8 +49,9 @@ function calibrateInstrument(click) {
     .to('.seal-wave', {opacity:0,duration:.52}, .44)
     .to('.seal-engraving,.seal-label', {opacity:0,duration:.32}, .08)
     .to('.cal-inner', {rotation:0,duration:.88}, .24)
-    .fromTo('.cal-middle', {rotation:222}, {rotation:120,duration:1.2,immediateRender:false}, .56)
-    .to('.cal-outer', {rotation:-60,duration:1.60}, .82)
+    .to('.cal-middle', {rotation:120,duration:1.2}, .56)
+    .to(outerRing, {rotation:outerLockAngle - 1.4,duration:1.18,onUpdate:syncVernier}, .82)
+    .to(outerRing, {rotation:outerLockAngle,duration:.36,ease:'power2.out',onUpdate:syncVernier}, 2.06)
     .fromTo('.cal-shadow', {x:0,y:0,xPercent:17,yPercent:-7},
       {xPercent:0,yPercent:0,duration:1.1,immediateRender:false}, 1.32)
     .to('.cal-corona', {opacity:.95,duration:.8}, 1.62);
@@ -47,6 +61,8 @@ function calibrateInstrument(click) {
   timeline
     .call(() => { void speakStage('granted'); }, [], 2.42)
     .to('.cal-console', {opacity:.50,duration:.44}, 2.45)
+    .to('.cal-ring,.cal-mark,.cal-limb,.cal-orbit,.cal-corona,#access-grant',
+      {opacity:.26,duration:.55}, 2.68)
     .to('.seal-nib', {opacity:1,scaleY:.5,duration:.24}, 2.8)
     .to('.seal-nib', {x:9,y:-16,rotation:20,scaleY:1.15,duration:.66}, 2.98);
   return timeline;
@@ -167,7 +183,8 @@ async function confirmArchive(click){
   } catch {
     if (finished) return;
     alignment.kill();
-    gsap.set('.cal-ring,.cal-shadow,.cal-corona,.cal-console,.seal-wave,.seal-nib,.seal-engraving,.seal-label', {clearProps:'transform,opacity'});
+    gsap.set('.cal-ring,.cal-mark,.cal-limb,.cal-orbit,#access-grant,.cal-shadow,.cal-corona,.cal-console,.seal-wave,.seal-nib,.seal-engraving,.seal-label', {clearProps:'transform,opacity'});
+    syncVernier();
     calibrationMarks.forEach(mark => mark.classList.remove('is-locked'));
     accessPane.dataset.step = 'ready';
     calibrationStatus.textContent = '壁纸载入失败，可重试或跳过开场。';
