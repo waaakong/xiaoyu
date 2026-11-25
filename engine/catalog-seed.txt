@@ -1,0 +1,8 @@
+const stickerDir=path.join(root,'vesper-stickers');
+  if(!runtime.store.meta('vesper-stickers-1')){
+    const libraryId='vesper-character-pack';
+    if(!runtime.store.library(libraryId))runtime.store.saveLibrary({id:libraryId,name:'伊蕾希娅表情册',description:'维斯佩尔角色素材',enabled:true,scope:''});
+    const stickers=JSON.parse(fs.readFileSync(path.join(stickerDir,'catalog.json'),'utf8'));
+    for(const s of stickers)await runtime.media.import({name:s.name,tags:[s.group,s.id],kind:'sticker',libraryId,base64:fs.readFileSync(path.join(stickerDir,s.id+'.webp'),'base64')});
+    runtime.store.meta('vesper-stickers-1','1');
+  }

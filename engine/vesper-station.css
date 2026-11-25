@@ -1,0 +1,85 @@
+/* The observatory uses the station's own controls, page router and themes. */
+:root, :root[data-theme=dark] {
+  --glass-rgb: 45,36,51; --bg:#251e2b; --text:#f5edf3; --muted:#d1c1ce;
+  --accent:#e2bdd4; --accent-soft:#503a4c; --line:#bba1b239;
+  --surface:#382c3b; --surface-2:#423546; --surface-3:#524454;
+  --reading:rgba(42,33,47,.94); --panel:rgba(71,54,73,.7);
+  --control-selected-ink:#352436; --control-scroll:#a38a9c;
+  --wallpaper-coast:linear-gradient(125deg,#523e58,#312635 62%,#4c3a4a);
+}
+:root[data-theme=light] {
+  --glass-rgb:243,234,230; --bg:#e9deda; --text:#362934; --muted:#695b66;
+  --accent:#774c6c; --accent-soft:#ecdae4; --line:#7764713e;
+  --surface:#faf3ef; --surface-2:#efe5e5; --surface-3:#e5d8da;
+  --reading:rgba(246,239,234,.94); --panel:rgba(255,249,246,.75);
+  --control-selected-ink:#fff; --control-scroll:#a48b9a;
+  --wallpaper-coast:linear-gradient(125deg,#e4cec8,#e9dfe4 60%,#ccbfcf);
+}
+html,body{margin:0;overflow:hidden}
+body .shell{display:block!important;height:100dvh;min-height:0;padding:0!important;margin:0!important}
+body #workspace{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}
+body #workspace>header{position:relative;top:0;display:flex;flex:0 0 auto;height:auto;min-height:48px;gap:14px;padding:6px clamp(12px,2vw,30px);border:0;border-radius:0;-webkit-app-region:no-drag}
+body #workspace>header #breadcrumb{flex:1;color:var(--text);font-family:SimSun,serif;font-size:16px;letter-spacing:.06em}
+body #directoryToggle{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);padding:6px 13px;min-height:32px;font-weight:600}
+#directoryToggle::before{content:"";width:14px;height:12px;border-block:1.5px solid currentColor;background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat}
+body #workspace .connection-strip{flex:0 0 auto;min-height:28px;height:auto;padding:3px clamp(12px,2vw,30px);justify-content:flex-start;flex-wrap:wrap;gap:4px 12px}
+body #workspace .connection-strip .status-chip{border:0;background:transparent;padding:1px 0;color:var(--muted)}
+body #workspaceScroll{flex:1;min-height:0;overflow:auto;scrollbar-gutter:auto;padding:clamp(18px,2.4vw,36px);scrollbar-color:var(--control-scroll) transparent;scrollbar-width:thin}
+body #workspaceScroll>.page{margin:0 auto;max-width:1440px}
+#workspaceScroll .heading h1,#workspaceScroll h2{font-family:Georgia,"Songti SC",SimSun,serif;font-weight:500;letter-spacing:.06em}
+#workspaceScroll .heading h1{font-size:clamp(27px,3vw,42px)}
+#workspaceScroll .form-section,#workspaceScroll .cognition-panel,#workspaceScroll .workspace-panel{border-radius:4px 14px 4px 4px}
+#workspaceScroll .form-grid>label:has(>input[type=checkbox]){flex-direction:row;align-items:center;justify-content:flex-start;gap:9px}
+#workspaceScroll .form-grid>label>input[type=checkbox]{margin:0;flex:none}
+#workspaceScroll .toolbar>button:not(.secondary):not(.quiet),#workspaceScroll .primary{background:var(--accent);color:var(--control-selected-ink);border-color:transparent}
+body .shell>aside:not(:popover-open),body #mobileNavigation,body #collapseNavigation,body .nav-scrim,body .workspace-titlebar,body #newPersona,body #importPersona{display:none!important}
+body #vesperDirectory:popover-open{
+  position:fixed!important;inset:8px auto auto 8px!important;z-index:20;display:block!important;
+  margin:0!important;width:min(730px,calc(100vw - 16px))!important;height:auto!important;
+  max-height:calc(100dvh - 16px);overflow-y:auto;padding:18px clamp(14px,2vw,26px)!important;
+  color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  transform:none!important;visibility:visible!important;box-shadow:0 10px 48px #150f2147;
+}
+#vesperDirectory::backdrop{background:#17111e5e}
+#vesperDirectory .brand{display:none}
+#vesperDirectory .page-finder{display:block!important;width:100%;padding:8px 12px;margin:0 0 10px}
+body #vesperDirectory #primaryNavigation{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));overflow:visible;gap:3px 8px;padding:0;scrollbar-gutter:auto}
+#vesperDirectory .nav-group,#vesperDirectory .memory-navigation,#vesperDirectory .finder-empty{grid-column:1/-1}
+#vesperDirectory .nav-group{display:block;margin:8px 0 0;padding:6px 0 2px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+body #vesperDirectory .nav-item:not([hidden]){display:flex;justify-content:flex-start;align-items:center;gap:7px;min-height:32px;padding:4px 8px;width:auto;min-width:0;border-radius:5px}
+#vesperDirectory .nav-item .icon{width:15px;height:15px;color:var(--accent)}
+body #vesperDirectory .nav-label{display:inline!important;opacity:1;color:var(--text);font-size:12px}
+#vesperDirectory .nav-item.selected,#vesperDirectory .nav-item:hover{background:var(--accent-soft)}
+#vesperDirectory .memory-navigation{margin:4px 0;border-block:1px solid var(--line);background:transparent}
+#vesperDirectory .memory-navigation summary{display:flex;gap:8px;min-height:30px;padding:4px 8px}
+body #vesperDirectory .memory-navigation[open]>.nav-item:not([hidden]){display:inline-flex;margin:2px}
+#vesperDirectory .aside-bottom{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:10px 0 0;border-top:1px solid var(--line)}
+#vesperDirectory .aside-bottom p{display:none}
+#vesperDirectory .aside-bottom button{display:inline-flex;width:auto;color:var(--text)}
+#vesperDirectory .aside-bottom #showWizard{margin-left:auto}
+#vesperDirectory [hidden]{display:none!important}
+#workspace #integrations:not([hidden]){display:grid;grid-template-columns:minmax(0,1.6fr) minmax(245px,1fr);gap:14px;align-items:start}
+#workspace #integrations>.heading,#workspace #integrations>.note{grid-column:1/-1;margin:0}
+#workspace #integrations>.form-section{margin:0;padding:clamp(16px,2vw,30px);border:1px solid var(--line);background:var(--panel)}
+#workspace #integrations>.form-section:first-of-type{grid-row:span 2}
+#workspace #integrations>.heading+.form-section{grid-column:1;grid-row:2/4}
+#workspace #integrations>.form-section~.form-section{grid-column:2}
+#workspace #integrations .form-grid{gap:14px}
+#workspace #integrations .toolbar{margin-block:16px;gap:7px}
+#workspace #integrations .footnote{line-height:1.7}
+@media(max-width:860px){
+  #workspace #integrations:not([hidden]){display:block}
+  #workspace #integrations>.form-section{margin:12px 0}
+  #workspace >header .platform-caption{display:none}
+  body #workspace>header{gap:8px}
+}
+
+#workspace #personaList .card-actions .danger{display:none}
+#workspace #integrationSave,#workspace #personas .card-actions>button:first-child{background:var(--accent);color:var(--control-selected-ink);border-color:transparent}
+#vesperDirectory .aside-bottom #showWizard,#vesperDirectory .aside-bottom #quit{font-size:12px;min-height:32px;padding-inline:8px}
+#workspace #personaList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px}
+#workspace #personaList .library-card{border-inline-start:3px solid var(--accent);border-radius:3px 14px 3px 3px}
+
+/* Native overlay tracks keep the viewport width identical on short and long pages. */
+*{scrollbar-gutter:auto!important;scrollbar-width:thin!important;scrollbar-color:rgba(201,174,224,.78) transparent!important}
+@media (forced-colors:active){*{scrollbar-color:auto!important}}
