@@ -21,24 +21,64 @@ function lockIndex(index) {
   arrivalSound.cue('detent');
 }
 
-function calibrateInstrument() {
-  calibrationTimeline = gsap.timeline({defaults:{ease:'power2.inOut'}});
-  calibrationTimeline
-    .to('.cal-outer', {rotation:-60, duration:1.1}, 0)
-    .fromTo('.cal-middle', {rotation:222}, {rotation:120,duration:1.5,immediateRender:false}, .22)
-    .to('.cal-inner', {rotation:0, duration:1.86}, .56)
-    .to('.cal-corona', {opacity:.88,duration:.85}, 1.76)
-    .fromTo('.cal-shadow', {x:0,y:0,xPercent:17,yPercent:-7},
-      {xPercent:0,yPercent:0,duration:1,immediateRender:false}, 1.55);
-  [1.1, 1.72, 2.42].forEach((time, index) => {
-    calibrationTimeline.call(() => lockIndex(index), [], time);
+const triggerString = accessPane.querySelector('.cal-string');
+const stringTrace = triggerString.firstElementChild;
+const socket = grant.querySelector('.trigger-socket');
+const gem = grant.querySelector('.trigger-gem');
+const instrument = accessPane.querySelector('.gate-instrument');
+const triggerTravel = 11;
+
+// Measure the string against the actual ring, including in the stacked layout.
+function placeTriggerString() {
+  const gate = accessPane.getBoundingClientRect();
+  const slot = socket.getBoundingClientRect();
+  const ring = accessPane.querySelector('.cal-outer').offsetWidth / 2;
+  const dial = instrument.getBoundingClientRect();
+  const cx = dial.left + dial.width / 2, cy = dial.top + dial.height / 2;
+  const x = slot.left + gem.offsetLeft + gem.offsetWidth / 2 - triggerTravel;
+  const y = slot.top + gem.offsetTop + gem.offsetHeight / 2;
+  const dx = x - cx, dy = y - cy;
+  let endX, endY;
+  if (dx > ring && Math.abs(dy) < ring * .85) {
+    endX = cx + Math.sqrt(ring * ring - dy * dy);
+    endY = y;
+  } else {
+    const distance = Math.hypot(dx, dy) || 1;
+    endX = cx + ring * dx / distance;
+    endY = cy + ring * dy / distance;
+  }
+  Object.assign(triggerString.style, {
+    left: (x - gate.left) + 'px', top: (y - gate.top) + 'px',
+    width: Math.hypot(endX - x, endY - y) + 'px',
+    transform: 'rotate(' + Math.atan2(endY - y, endX - x) + 'rad)'
   });
-  calibrationTimeline
-    .call(() => { void speakStage('granted'); }, [], 2.5)
-    .to('.mark-three', {scaleY:1.5, duration:.55}, 2.52)
-    .to('.cal-console', {opacity:.4, duration:.48}, 3.05)
-    .to('.mark-three', {scaleY:1, duration:.32}, 3.32);
-  return calibrationTimeline;
+}
+
+function calibrateInstrument() {
+  placeTriggerString();
+  const timeline = gsap.timeline({defaults:{ease:'power2.inOut'}});
+  calibrationTimeline = timeline;
+  timeline
+    .set(triggerString, {autoAlpha:1}, 0)
+    .fromTo(gem, {x:0}, {x:-triggerTravel,duration:.14,ease:'power3.out'}, 0)
+    .fromTo(stringTrace, {scaleX:0}, {scaleX:1,duration:.36,ease:'power2.in'}, .10)
+    .call(() => triggerString.classList.add('is-connected'), [], .46)
+    .to(triggerString, {autoAlpha:0,duration:.48}, .55)
+    .to('.cal-outer', {rotation:-60,duration:.82}, .46)
+    .fromTo('.cal-middle', {rotation:222}, {rotation:120,duration:1.19,immediateRender:false}, .70)
+    .to('.cal-inner', {rotation:0,duration:1.58}, 1.02)
+    .to('.cal-corona', {opacity:.88,duration:.72}, 1.88)
+    .fromTo('.cal-shadow', {x:0,y:0,xPercent:17,yPercent:-7},
+      {xPercent:0,yPercent:0,duration:.88,immediateRender:false}, 1.72);
+  [1.28, 1.89, 2.60].forEach((time, index) => {
+    timeline.call(() => lockIndex(index), [], time);
+  });
+  // Hold the locked dial, then release only the nib. The film samples its new position.
+  timeline
+    .call(() => { void speakStage('granted'); }, [], 2.60)
+    .to('.cal-console', {opacity:.46,duration:.32}, 2.60)
+    .to('.mark-three', {x:12,y:-18,rotation:22,scaleY:1.45,duration:.62,ease:'power2.inOut'}, 3.02);
+  return timeline;
 }
 let strokeData={width:2120,height:1194,paths:[]};
 async function prepareStrokes(){
@@ -82,7 +122,7 @@ function renderEmbers(time){embers?.draw(time)}
 
 function finishArrival(){
   if(finished)return;
-  finished=true;calibrationTimeline?.kill();arrivalSound.dispose();stopIntroAudio();introTimeline?.kill();gsap.ticker.remove(renderEmbers);embers?.dispose();exposure?.dispose();splash.hidden=true;
+  finished=true;window.removeEventListener('resize', placeTriggerString);calibrationTimeline?.kill();arrivalSound.dispose();stopIntroAudio();introTimeline?.kill();gsap.ticker.remove(renderEmbers);embers?.dispose();exposure?.dispose();splash.hidden=true;
   surfaces.forEach(surface=>surface.inert=false);loadStars(who);
   document.removeEventListener('keydown',arrivalKeys);
   dock.querySelector('.on')?.focus({preventScroll:true});
@@ -151,11 +191,15 @@ async function confirmArchive(){
   arrivalSound.unlock();
   arrivalSound.cue('engage');
   const alignment = calibrateInstrument();
+  window.addEventListener('resize', placeTriggerString);
   try {
     await Promise.all([alignment.then(), colorPlate.decode()]);
   } catch {
     if (finished) return;
     alignment.kill();
+    triggerString.classList.remove('is-connected');
+    gsap.set(triggerString, {autoAlpha:0});
+    gsap.set(gem, {clearProps:'transform'});
     gsap.set('.cal-ring,.cal-shadow,.cal-corona,.cal-console,.mark-three', {clearProps:'transform,opacity'});
     calibrationMarks.forEach(mark => mark.classList.remove('is-locked'));
     accessPane.dataset.step = 'ready';
@@ -164,6 +208,8 @@ async function confirmArchive(){
     confirmed = false;
     grant.focus({preventScroll:true});
     return;
+  } finally {
+    window.removeEventListener('resize', placeTriggerString);
   }
   if (finished) return;
   skip.hidden = false;
@@ -179,11 +225,6 @@ splash.style.setProperty('--startup-wall','url('+colorPlate.src+')');
 $film('#access-name').textContent=archiveName;
 $film('#access-id').textContent = who === 0 ? 'EV–0001' : 'EV–0002';
 $film('#gate-edition-title').textContent = titles[who];
-grant.addEventListener('pointerdown', event => {
-  const bounds = grant.getBoundingClientRect();
-  grant.style.setProperty('--press-x',(event.clientX-bounds.left)+'px');
-  grant.style.setProperty('--press-y',(event.clientY-bounds.top)+'px');
-});
 skip.hidden = true;
 document.addEventListener('keydown',arrivalKeys);
 skip.onclick=gateSkip.onclick=finishArrival;

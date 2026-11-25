@@ -21,17 +21,18 @@
         <h1 id="access-title">月蚀校准</h1>
         <p class="cal-persona"><span id="access-name"></span><span class="cal-divider"> / </span>月相观测</p>
         <div class="cal-action">
-          <button id="access-grant" type="button">校准星仪 <span aria-hidden="true">↗</span></button>
+          <button id="access-grant" type="button"><span class="trigger-socket" aria-hidden="true"><i class="trigger-gem"></i></span>校准星仪<span class="trigger-grip" aria-hidden="true"></span></button>
           <p id="cal-status" role="status"></p>
         </div>
       </div>
     </div>
+    <div class="cal-string" aria-hidden="true"><i></i></div>
     <button id="access-skip" type="button">跳过开场 <kbd>Esc</kbd></button>
   </div>
   <div id="ember-field" aria-hidden="true"><div class="sword-ray"></div></div>
   <div class="film-end" aria-hidden="true"><div class="film-signature"><small id="film-greeting"></small><span>VESPER ECLIPSE</span></div></div>
   <div class="iris-rim" aria-hidden="true"></div>
-  <button id="arrival-sound" type="button" aria-pressed="true">开场音效 · 开</button>
+  <button id="arrival-sound" hidden type="button" aria-pressed="true">开场音效 · 开</button>
   <button id="arrival-skip" type="button">跳过　Esc</button>
 </section><dialog id="close-sheet" aria-labelledby="close-heading">
   <form method="dialog" class="close-panel">
