@@ -34,7 +34,6 @@ function calibrateInstrument(click) {
     .fromTo('.seal-wave', {xPercent:x*100,yPercent:y*100,scale:.025,opacity:.95},
       {xPercent:0,yPercent:0,scale:.98,duration:.96,ease:'power1.out'}, 0)
     .to('.seal-wave', {opacity:0,duration:.52}, .44)
-    .to('.seal-label', {opacity:0,duration:.32}, .08)
     .to('.cal-inner', {rotation:0,duration:.88}, .24)
     .fromTo('.cal-middle', {rotation:222}, {rotation:120,duration:1.2,immediateRender:false}, .56)
     .to('.cal-outer', {rotation:-60,duration:1.60}, .82)
@@ -167,7 +166,7 @@ async function confirmArchive(click){
   } catch {
     if (finished) return;
     alignment.kill();
-    gsap.set('.cal-ring,.cal-shadow,.cal-corona,.cal-console,.seal-wave,.seal-nib,.seal-label', {clearProps:'transform,opacity'});
+    gsap.set('.cal-ring,.cal-shadow,.cal-corona,.cal-console,.seal-wave,.seal-nib', {clearProps:'transform,opacity'});
     calibrationMarks.forEach(mark => mark.classList.remove('is-locked'));
     accessPane.dataset.step = 'ready';
     calibrationStatus.textContent = '壁纸载入失败，可重试或跳过开场。';
