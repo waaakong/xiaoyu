@@ -34,11 +34,11 @@ window.addEventListener('message',async event=>{
 function renderWorkbench(){
   const desk=document.getElementById('desk');
   if(desk.firstChild)return;
-  const title=el('h1','观测工作台','station-title');
+  desk.setAttribute('aria-label','观测工作台');
   const body=el('div',null,'desk-body');
   const host=el('section',null,'station-host');
   host.append(el('p','正在连接本地工作台…'));
-  body.append(host);desk.append(title,body);
+  body.append(host);desk.append(body);
   connectWorkbench();
 }
 

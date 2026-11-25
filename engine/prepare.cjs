@@ -46,6 +46,9 @@ rewrite('ui/index.html','</head>','<link rel="stylesheet" href="/vesper-station.
 rewrite('ui/index.html','</body>','<script src="/vesper-host.js"></script></body>');
 for(const name of ['vesper-host.js','vesper-station.css'])copy(path.join(__dirname,name),path.join(target,'ui',name));
 
+const sticker = fs.readFileSync(path.join(project,'web/media/stickers/06.webp')).toString('base64');
+fs.appendFileSync(path.join(target,'ui/vesper-station.css'), '\n:root{--watch-portrait:url("data:image/webp;base64,' + sticker + '")}\n');
+
 // Keep the native persona catalog/editor and share the two records with the notebook.
 rewrite('src/gui.js', "json(200,runtime.savePersona(body))", "json(200,hostRuntime.savePersona(body))");
 rewrite('ui/app.js', "node('span','category',p.category)", "node('span','category',p.id==='campus'?'校园版':'原版')");
