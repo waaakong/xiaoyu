@@ -38,6 +38,7 @@ function calibrateInstrument(click) {
   const timeline = gsap.timeline({defaults:{ease:'power2.inOut'}});
   calibrationTimeline = timeline;
   timeline
+    .to('.cal-limb', {rotation:30,duration:2.42,ease:'sine.out'}, 0)
     .fromTo('.seal-wave', {xPercent:x*100,yPercent:y*100,scale:.025,opacity:.95},
       {xPercent:0,yPercent:0,scale:.98,duration:.96,ease:'power1.out'}, 0)
     .to('.seal-wave', {opacity:0,duration:.52}, .44)
@@ -174,7 +175,7 @@ async function confirmArchive(click){
     if (finished) return;
     alignment.kill();
     gsap.killTweensOf('.cal-ring');
-    gsap.set('.cal-ring,.cal-shadow,.cal-corona,.cal-console,.seal-wave,.seal-nib', {clearProps:'transform,opacity'});
+    gsap.set('.cal-limb,.cal-ring,.cal-shadow,.cal-corona,.cal-console,.seal-wave,.seal-nib', {clearProps:'transform,opacity'});
     calibrationMarks.forEach(mark => mark.classList.remove('is-locked'));
     accessPane.dataset.step = 'ready';
     calibrationStatus.textContent = '壁纸载入失败，可重试或跳过开场。';
