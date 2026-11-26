@@ -1,0 +1,35 @@
+#workspaceScroll #proactive {max-width:1160px}
+#proactive .social-head,#proactive .social-block-head,#proactive .social-sheet-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#proactive .social-head {margin:0 0 16px}
+#proactive .social-head h1 {margin:0;font:500 clamp(26px,3vw,36px)/1.3 Georgia,SimSun,serif;letter-spacing:.06em}
+#proactive .social-lead {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#proactive .social-card {position:relative;isolation:isolate;overflow:hidden;min-width:0;padding:18px 22px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+#proactive .social-card:first-child {background:radial-gradient(ellipse at 100% 100%,var(--accent-soft),transparent 60%),var(--surface)}
+#proactive .social-card:first-child::after {content:'';pointer-events:none;position:absolute;z-index:-1;right:-37px;bottom:-62px;width:190px;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);box-shadow:0 0 0 10px var(--surface),0 0 0 11px var(--line),0 0 0 25px var(--surface),0 0 0 26px var(--line);opacity:.45}
+#proactive .social-card h2 {font-weight:600;line-height:1.5;font-size:14px;font-family:inherit;margin:0;color:var(--muted)}
+#proactive .social-state {display:block;margin-top:4px;font:500 clamp(21px,2.5vw,30px)/1.4 Georgia,SimSun,serif;color:var(--text)}
+#proactive .social-card p,#proactive .social-block p {margin:5px 0 10px;color:var(--muted);overflow-wrap:anywhere}
+#proactive button.social-primary {background:var(--accent);color:var(--control-selected-ink);border-radius:10px}
+#proactive .social-block,#proactive>.social-fold {margin-top:18px;padding-top:13px;border-top:1px solid var(--line)}
+#proactive .social-block h2 {font-size:18px;margin:0}
+#proactive .social-event {display:grid;grid-template-columns:minmax(105px,auto) 1fr auto;align-items:baseline;gap:3px 14px;padding:7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#proactive .social-event time,#proactive .social-chat small {font-variant-numeric:tabular-nums;color:var(--muted)}
+#proactive .social-event small {grid-column:2/-1}
+#proactive .social-chat-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px;margin-top:8px}
+#proactive .social-chat {display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface);color:var(--text);text-align:left;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:11px}
+#proactive .social-fold summary {cursor:pointer;color:var(--muted)}
+#proactive .social-capabilities p {margin:5px 0}
+#proactive .social-capabilities small {display:block;margin:8px 0}
+#proactive dialog.social-sheet[open] {box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(690px,calc(100vw - 26px));max-height:calc(100dvh - 26px);height:fit-content;overflow:auto;padding:18px 22px;border-radius:20px;border:1px solid color-mix(in srgb,var(--accent) 36%,transparent);background:rgba(var(--glass-rgb),max(.88,var(--glass-opacity)));backdrop-filter:blur(var(--glass-blur));color:var(--text)}
+#proactive .social-sheet::backdrop {background:#0d0a12af}
+#proactive .social-sheet-head {margin-bottom:12px}
+#proactive .social-sheet-head h2 {margin:0;overflow-wrap:anywhere;font-size:23px}
+#proactive .social-detail section {padding:12px 0;border-top:1px solid var(--line)}
+#proactive .social-detail h3 {margin:0 0 4px}
+#proactive .social-detail p {margin:5px 0}
+#proactive .social-detail button {margin:5px 6px 0 0}
+#proactive .social-sheet .scheduled-panel {margin:0;padding:0;border:0;background:none;box-shadow:none}
+#proactive .social-sheet .scheduled-panel>h2 {display:none}
+body.low-effects #proactive .social-sheet[open] {background:var(--surface);backdrop-filter:none}
+@media(max-width:850px){#proactive .social-head{margin-bottom:10px}#proactive .social-card{padding:13px 16px}#proactive .social-lead{gap:9px}}
+@media(max-width:520px){#proactive .social-lead{grid-template-columns:1fr}#proactive .social-event{grid-template-columns:1fr auto}#proactive .social-event time{grid-column:1/-1}#proactive .social-event small{grid-column:1/-1}}

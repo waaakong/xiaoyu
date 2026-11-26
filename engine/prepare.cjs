@@ -162,3 +162,5 @@ require('./wechat-only.cjs')({target,rewrite,copy,source});
 require('./install-asset-desk.cjs')(target);
 
 require('./install-display.cjs')(target);
+
+require('./install-social-desk.cjs')(target);
