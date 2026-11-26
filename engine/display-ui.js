@@ -13,9 +13,10 @@ export async function installAppearance({api,notice}) {
   dialog.setAttribute('aria-labelledby','appearanceTitle');
   dialog.innerHTML=`<form>
     <h2 id="appearanceTitle">工作台显示</h2>
-    <label class="display-check"><span>减少动效<small id="motionHint">减少工作台切页和星仪动画</small></span><input type="checkbox" name="reduceMotion"></label>
-    <label class="display-check"><span>低特效模式<small>使用实色面板，同时减少动效</small></span><input type="checkbox" name="lowEffects"></label>
-    <details><summary>玻璃材质</summary>
+    <label class="display-check"><span>减少动效<small id="motionHint">减少工作台切页和星仪动画</small></span><input type="checkbox" role="switch" name="reduceMotion"></label>
+    <label class="display-check"><span>低特效模式<small>使用实色面板，同时减少动效</small></span><input type="checkbox" role="switch" name="lowEffects"></label>
+    <details><summary>玻璃材质<span class="material-reading" aria-hidden="true"></span></summary>
+      <div class="material-sample" role="img" aria-label="玻璃材质样片，星轨上的最近回复面板"><span class="sample-glass">最近回复</span></div>
       <fieldset class="display-sliders">
         <label>面板不透明度 <output for="displayOpacity"></output><input id="displayOpacity" name="opacity" type="range" min="45" max="96"></label>
         <label>玻璃磨砂 <output for="displayBlur"></output><input id="displayBlur" name="blur" type="range" min="0" max="32"></label>
@@ -28,7 +29,7 @@ export async function installAppearance({api,notice}) {
   const form=dialog.querySelector('form'), fields=form.elements;
   const system=matchMedia('(prefers-reduced-motion: reduce)');
   const error=dialog.querySelector('.display-error');
-  let saved, saving=false;
+  let saved, saving=false, preferredMotion=false;
 
   function apply(p) {
     const style=document.documentElement.style;
@@ -40,7 +41,7 @@ export async function installAppearance({api,notice}) {
   window.xyMotionDisabled=()=>document.body.classList.contains('reduced-motion');
   function values() {
     return {opacity:fields.opacity.valueAsNumber,blur:fields.blur.valueAsNumber,
-      reduceMotion:fields.reduceMotion.checked,lowEffects:fields.lowEffects.checked};
+      reduceMotion:preferredMotion,lowEffects:fields.lowEffects.checked};
   }
   function preview() {
     const p=values();
@@ -48,12 +49,15 @@ export async function installAppearance({api,notice}) {
     dialog.querySelector('output[for=displayOpacity]').value=p.opacity+'%';
     dialog.querySelector('output[for=displayBlur]').value=p.blur+' px';
     dialog.querySelector('.display-sliders').disabled=p.lowEffects;
+    dialog.querySelector('.material-reading').textContent=p.lowEffects?'实色面板':p.opacity+'% · '+p.blur+' px';
     fields.reduceMotion.disabled=system.matches||p.lowEffects;
+    fields.reduceMotion.checked=p.reduceMotion||fields.reduceMotion.disabled;
     dialog.querySelector('#motionHint').textContent=system.matches?'系统已开启减少动效':p.lowEffects?'低特效模式已减少动效':'减少工作台切页和星仪动画';
   }
   function fill() {
     for(const key of ['opacity','blur'])fields[key].value=saved[key];
-    for(const key of ['reduceMotion','lowEffects'])fields[key].checked=saved[key];
+    preferredMotion=saved.reduceMotion;
+    fields.lowEffects.checked=saved.lowEffects;
     preview();
   }
   opener.disabled=true;
@@ -63,7 +67,10 @@ export async function installAppearance({api,notice}) {
     dialog.querySelector('details').open=false;
     dialog.showModal();
   };
-  form.oninput=preview;
+  form.oninput=event=>{
+    if(event.target===fields.reduceMotion)preferredMotion=fields.reduceMotion.checked;
+    preview();
+  };
   system.addEventListener('change',()=>{if(dialog.open)preview();else if(saved)apply(saved);});
   dialog.addEventListener('cancel',event=>{if(saving)event.preventDefault();});
   dialog.addEventListener('close',()=>apply(saved));

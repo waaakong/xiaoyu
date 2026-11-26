@@ -10,7 +10,7 @@ async function startEngine(){
  const node=app.isPackaged?path.join(process.resourcesPath,'runtime','node.exe'):'node';
  await fs.mkdir(workspace,{recursive:true});
  const marker=path.join(workspace,'.vesper-build');
- const build=app.getVersion()+'-workbench-display-2';
+ const build=app.getVersion()+'-workbench-display-3';
  if((await fs.readFile(marker,'utf8').catch(()=>''))!==build||!app.isPackaged){
    for(const name of await fs.readdir(source)){
      if(name==='persona.md' && await fs.stat(path.join(workspace,name)).catch(()=>null))continue;

@@ -11,10 +11,45 @@ body dialog.station-display[open] {
 .station-display h2 {margin-bottom:12px;font:500 24px/1.3 Georgia,SimSun,serif;letter-spacing:.06em}
 .station-display fieldset {min-width:0;border:0;margin:0;padding:0}
 .station-display .display-check {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;margin:0;border-top:1px solid var(--line);cursor:pointer}
-.station-display input[type=checkbox] {appearance:auto;accent-color:var(--accent);width:16px;height:16px;min-height:0;margin:0;flex:none}
+.station-display .display-check input[role=switch] {
+  appearance:none;position:relative;display:block;flex:none;box-sizing:border-box;
+  width:38px!important;height:22px!important;margin:0;border:1px solid #84758b;border-radius:99px;
+  background:#332d38;cursor:pointer
+}
+.station-display .display-check input[role=switch]::after {
+  content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border:0;border-radius:50%;
+  background:#d4cbd6;opacity:1;transform:none
+}
+.station-display .display-check input[role=switch]:checked {background:var(--accent);border-color:var(--accent)}
+.station-display .display-check input[role=switch]:checked::after {background:#382c3a;transform:translateX(16px)}
+.station-display .display-check input[role=switch]:disabled {opacity:.62}
+.station-display .display-check input[role=switch]:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+@media(forced-colors:active){
+  .station-display .display-check input[role=switch] {forced-color-adjust:none;background:Canvas;border-color:ButtonText}
+  .station-display .display-check input[role=switch]::after {background:ButtonText}
+  .station-display .display-check input[role=switch]:checked {background:Highlight;border-color:Highlight}
+  .station-display .display-check input[role=switch]:checked::after {background:HighlightText}
+}
 .station-display small {display:block;margin-top:2px;color:var(--muted);font-size:12px}
 .station-display details {border-block:1px solid var(--line);padding:8px 0}
 .station-display summary {cursor:pointer;font-size:13px}
+.station-display .material-reading {float:right;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.station-display .material-sample {
+  display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;height:77px;
+  margin:9px 0 6px;border:1px solid var(--line);border-radius:12px;
+  background:radial-gradient(ellipse at 24% 80%,#53415e,transparent 60%),#19141f
+}
+.station-display .material-sample::before {
+  content:'';position:absolute;inset:-80%;z-index:-1;pointer-events:none;transform:rotate(-12deg);
+  background:repeating-radial-gradient(ellipse at 58% 42%,transparent 0 17px,#cab6d576 18px,transparent 19px 24px),
+    radial-gradient(circle at 42% 52%,#e5d4ed 1px,transparent 2px)
+}
+.station-display .sample-glass {
+  padding:6px 30px;border:1px solid #d8c1df59;border-radius:12px;color:var(--text);
+  background:rgba(var(--glass-rgb),var(--glass-opacity));backdrop-filter:blur(var(--glass-blur));
+  font:16px/1.5 Georgia,SimSun,serif;letter-spacing:.05em
+}
+.low-effects .station-display .sample-glass {background:var(--surface);backdrop-filter:none}
 .station-display .display-sliders label {display:grid;grid-template-columns:1fr auto;gap:3px;margin:8px 0}
 .station-display .display-sliders input {grid-column:1/-1}
 .station-display .display-sliders output {font-variant-numeric:tabular-nums;color:var(--muted)}
@@ -37,7 +72,8 @@ body.reduced-motion .watch-task::after,body.reduced-motion .watch-empty::after {
 .station-display footer {margin-bottom:0}
 @media (max-height:580px) {
   body dialog.station-display[open] {padding:14px 18px}
-  .station-display .display-check {padding:6px 0}
+  .station-display .display-check {padding:5px 0}
+  .station-display .material-sample {height:54px;margin:5px 0 2px}
   .station-display .display-sliders label {margin:4px 0}
   .station-display footer {margin-top:8px}
 }
