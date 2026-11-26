@@ -13,10 +13,6 @@ export async function installAppearance({api,notice}) {
   dialog.setAttribute('aria-labelledby','appearanceTitle');
   dialog.innerHTML=`<form>
     <h2 id="appearanceTitle">工作台显示</h2>
-    <fieldset class="display-theme"><legend>配色</legend>
-      <label><input type="radio" name="theme" value="dark">深色</label>
-      <label><input type="radio" name="theme" value="light">浅色</label>
-    </fieldset>
     <label class="display-check"><span>减少动效<small id="motionHint">减少工作台切页和星仪动画</small></span><input type="checkbox" name="reduceMotion"></label>
     <label class="display-check"><span>低特效模式<small>使用实色面板，同时减少动效</small></span><input type="checkbox" name="lowEffects"></label>
     <details><summary>玻璃材质</summary>
@@ -35,7 +31,6 @@ export async function installAppearance({api,notice}) {
   let saved, saving=false;
 
   function apply(p) {
-    window.xyTheme.set(p.theme);
     const style=document.documentElement.style;
     style.setProperty('--glass-opacity',p.opacity/100);
     style.setProperty('--glass-blur',p.blur+'px');
@@ -44,7 +39,7 @@ export async function installAppearance({api,notice}) {
   }
   window.xyMotionDisabled=()=>document.body.classList.contains('reduced-motion');
   function values() {
-    return {theme:fields.theme.value,opacity:fields.opacity.valueAsNumber,blur:fields.blur.valueAsNumber,
+    return {opacity:fields.opacity.valueAsNumber,blur:fields.blur.valueAsNumber,
       reduceMotion:fields.reduceMotion.checked,lowEffects:fields.lowEffects.checked};
   }
   function preview() {
@@ -57,7 +52,6 @@ export async function installAppearance({api,notice}) {
     dialog.querySelector('#motionHint').textContent=system.matches?'系统已开启减少动效':p.lowEffects?'低特效模式已减少动效':'减少工作台切页和星仪动画';
   }
   function fill() {
-    fields.theme.value=saved.theme;
     for(const key of ['opacity','blur'])fields[key].value=saved[key];
     for(const key of ['reduceMotion','lowEffects'])fields[key].checked=saved[key];
     preview();

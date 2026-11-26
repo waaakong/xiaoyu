@@ -3,7 +3,7 @@ import path from 'node:path';
 
 export const appearanceDefaults = {theme:'dark', opacity:78, blur:22, reduceMotion:false, lowEffects:false};
 const accepts = {
-  theme: value => value === 'dark' || value === 'light',
+  theme: value => value === 'dark',
   opacity: value => Number.isFinite(value) && value >= 45 && value <= 96,
   blur: value => Number.isFinite(value) && value >= 0 && value <= 32,
   reduceMotion: value => typeof value === 'boolean',
