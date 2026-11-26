@@ -143,12 +143,12 @@ body #vesperDirectory:popover-open {
 .atlas-orbit {position:relative;isolation:isolate;height:146px;margin:12px 0 4px;overflow:hidden;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 7%,transparent),transparent 65%)}
 .atlas-orbit::before,.atlas-orbit::after {content:'';position:absolute;pointer-events:none;z-index:-1;left:8%;top:24%;width:84%;height:58%;border-radius:50%;border:1px solid var(--line);transform:rotate(-5deg)}
 .atlas-orbit::after {left:19%;width:62%;transform:rotate(8deg);border-style:dashed}
-.atlas-star {position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;gap:5px;min-width:55px;padding:4px;border:0;background:none;color:var(--muted);font-size:13px}
+#vesperDirectory .atlas-star {position:absolute;translate:-50% -50%;transform:none;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;gap:5px;min-width:55px;padding:4px;border:0;background:none;color:var(--muted);font-size:13px}
 .atlas-star::before {content:'';display:block;width:15px;height:15px;background:currentColor;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
 .atlas-star[aria-pressed=true],.atlas-star:hover {background:var(--accent-soft);color:var(--text);border-radius:12px}
 .atlas-star:nth-child(1){left:12%;top:54%}.atlas-star:nth-child(2){left:32%;top:28%}.atlas-star:nth-child(3){left:54%;top:63%}.atlas-star:nth-child(4){left:72%;top:28%}.atlas-star:nth-child(5){left:88%;top:56%}
 #vesperDirectory .atlas-legend {font-size:12px;color:var(--muted);margin:0 0 8px}
-body #vesperDirectory #primaryNavigation {grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-height:0;max-height:none}
+body #vesperDirectory #primaryNavigation {grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start;height:clamp(90px,calc(100dvh - 340px),148px);min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
 body #vesperDirectory #primaryNavigation .nav-group,body #vesperDirectory .memory-navigation summary {display:none}
 body #vesperDirectory #primaryNavigation .memory-navigation {display:contents}
 body #vesperDirectory #primaryNavigation .nav-item:not([hidden]) {display:flex;min-height:34px;margin:0}

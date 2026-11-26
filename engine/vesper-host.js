@@ -81,6 +81,7 @@
         item.hidden = !visible;
         if (visible) count++;
       }
+      nav.scrollTop = 0;
       nav.querySelector('.finder-empty').hidden = count > 0;
       legend.textContent = (query ? '搜索结果' : families[selected]) + ' · ' + count;
       stars.forEach((star, i) => star.setAttribute('aria-pressed', String(!query && selected === i)));
