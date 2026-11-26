@@ -1,0 +1,48 @@
+body::before,body::after {content:none}
+body dialog.station-display[open] {
+  position:fixed;inset:0;margin:auto;width:min(392px,calc(100vw - 24px));height:fit-content;
+  max-height:calc(100dvh - 24px);box-sizing:border-box;overflow:auto;padding:20px;
+  border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);border-radius:20px;
+  background:color-mix(in srgb,var(--surface) 96%,transparent);color:var(--text);
+  backdrop-filter:blur(var(--glass-blur));box-shadow:inset 0 1px #ffffff1a,0 16px 60px #0006
+}
+.station-display::backdrop {background:#0a0810a3}
+.station-display form {margin:0}
+.station-display h2 {font:500 24px/1.3 Georgia,SimSun,serif;letter-spacing:.06em}
+.station-display fieldset {min-width:0;border:0;margin:0;padding:0}
+.station-display .display-theme {display:flex;gap:6px;margin:16px 0}
+.station-display legend {margin:0 0 5px;padding:0;color:var(--muted);font-size:12px}
+.station-display .display-theme label {display:flex;align-items:center;gap:8px;flex:1;margin:0;border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer;background:var(--surface)}
+.station-display .display-theme label:has(:checked) {border-color:var(--accent);background:var(--accent-soft)}
+.station-display .display-check {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;margin:0;border-top:1px solid var(--line);cursor:pointer}
+.station-display input:is([type=checkbox],[type=radio]) {appearance:auto;accent-color:var(--accent);width:16px;height:16px;min-height:0;margin:0;flex:none}
+.station-display small {display:block;margin-top:2px;color:var(--muted);font-size:12px}
+.station-display details {border-block:1px solid var(--line);padding:8px 0}
+.station-display summary {cursor:pointer;font-size:13px}
+.station-display .display-sliders label {display:grid;grid-template-columns:1fr auto;gap:3px;margin:8px 0}
+.station-display .display-sliders input {grid-column:1/-1}
+.station-display .display-sliders output {font-variant-numeric:tabular-nums;color:var(--muted)}
+.station-display .display-sliders:disabled {opacity:.5}
+.station-display footer {display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.station-display footer button {border-radius:10px}
+.station-display #saveAppearance {background:var(--accent);color:var(--control-selected-ink)}
+.station-display .display-error {color:var(--danger)}
+body:not(.low-effects) #vesperDirectory:popover-open,body:not(.low-effects) #assets .asset-glass[open] {
+  background-color:rgba(var(--glass-rgb),var(--glass-opacity));backdrop-filter:blur(var(--glass-blur))
+}
+body.low-effects #vesperDirectory:popover-open,body.low-effects #assets .asset-glass[open],body.low-effects .station-display[open] {
+  background:var(--surface);backdrop-filter:none
+}
+body.low-effects #vesperDirectory::backdrop,body.low-effects #assets .asset-glass::backdrop {backdrop-filter:none}
+body.reduced-motion .watch-task::after,body.reduced-motion .watch-empty::after {animation:none}
+
+.station-display details[open]>summary {margin:0;color:var(--text)}
+.station-display .display-sliders input[type=range] {margin:0;min-height:20px;height:20px}
+.station-display footer {margin-bottom:0}
+@media (max-height:580px) {
+  body dialog.station-display[open] {padding:14px 18px}
+  .station-display .display-theme {margin:9px 0}
+  .station-display .display-check {padding:6px 0}
+  .station-display .display-sliders label {margin:4px 0}
+  .station-display footer {margin-top:8px}
+}

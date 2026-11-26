@@ -160,3 +160,5 @@ rewrite('src/astrbot-host.js',
 
 require('./wechat-only.cjs')({target,rewrite,copy,source});
 require('./install-asset-desk.cjs')(target);
+
+require('./install-display.cjs')(target);
