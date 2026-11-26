@@ -1,8 +1,26 @@
-const stickerDir=path.join(root,'vesper-stickers');
-  if(!runtime.store.meta('vesper-stickers-1')){
-    const libraryId='vesper-character-pack';
-    if(!runtime.store.library(libraryId))runtime.store.saveLibrary({id:libraryId,name:'伊蕾希娅表情册',description:'维斯佩尔角色素材',enabled:true,scope:''});
-    const stickers=JSON.parse(fs.readFileSync(path.join(stickerDir,'catalog.json'),'utf8'));
-    for(const s of stickers)await runtime.media.import({name:s.name,tags:[s.group,s.id],kind:'sticker',libraryId,base64:fs.readFileSync(path.join(stickerDir,s.id+'.webp'),'base64')});
-    runtime.store.meta('vesper-stickers-1','1');
+  const stickerDir = path.join(root,'vesper-stickers');
+  const albumEntries = JSON.parse(fs.readFileSync(path.join(stickerDir,'catalog.json'),'utf8'));
+  const albumQueue = new WeakMap();
+  function prepareAlbum(rt, restoreId) {
+    const previous = albumQueue.get(rt) || Promise.resolve();
+    const task = previous.catch(() => {}).then(async () => {
+      const libraryId = 'vesper-character-pack';
+      const mapKey = 'vesper-album-asset-ids-v1';
+      const ids = JSON.parse(rt.store.meta(mapKey) || '{}');
+      if (restoreId && !albumEntries.some(entry => entry.id === restoreId)) throw Error('未知表情编号');
+      const pending = restoreId ? albumEntries.filter(s => s.id === restoreId && !rt.store.asset(ids[s.id] || '')) : albumEntries.filter(s => !ids[s.id]);
+      if (!pending.length) return ids;
+      if (!rt.store.library(libraryId)) rt.store.saveLibrary({id:libraryId,name:'伊蕾希娅表情册',description:'观测台内置角色表情',enabled:false,scope:''});
+      let available = 10000 - rt.store.assets().length;
+      for (const s of pending) {
+        if (available <= 0 && !restoreId) break;
+        const asset = await rt.media.import({name:s.name,tags:[s.name,s.group,s.id],kind:'sticker',libraryId,base64:fs.readFileSync(path.join(stickerDir,s.id+'.webp'),'base64')});
+        ids[s.id] = asset.id;
+        rt.store.meta(mapKey,JSON.stringify(ids));
+        if (!asset.duplicate) available--;
+      }
+      return ids;
+    });
+    albumQueue.set(rt,task);
+    return task;
   }

@@ -159,3 +159,4 @@ rewrite('src/astrbot-host.js',
     for(const name of ['main.py','metadata.yaml'])fs.copyFileSync(path.join(source,name),path.join(destination,name));`);
 
 require('./wechat-only.cjs')({target,rewrite,copy,source});
+require('./install-asset-desk.cjs')(target);

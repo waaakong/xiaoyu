@@ -10,7 +10,8 @@ async function startEngine(){
  const node=app.isPackaged?path.join(process.resourcesPath,'runtime','node.exe'):'node';
  await fs.mkdir(workspace,{recursive:true});
  const marker=path.join(workspace,'.vesper-build');
- if((await fs.readFile(marker,'utf8').catch(()=>''))!==app.getVersion()||!app.isPackaged){
+ const build=app.getVersion()+'-linked-album-1';
+ if((await fs.readFile(marker,'utf8').catch(()=>''))!==build||!app.isPackaged){
    for(const name of await fs.readdir(source)){
      if(name==='persona.md' && await fs.stat(path.join(workspace,name)).catch(()=>null))continue;
      const patch=path.join(workspace,'integrations','dsh','cordis.patch.yml');
@@ -19,7 +20,7 @@ async function startEngine(){
        recursive:true,filter:(_src,dest)=>!preservePatch || dest!==patch
      });
    }
-   await fs.writeFile(marker,app.getVersion());
+   await fs.writeFile(marker,build);
  }
  if(stopping)throw Error("工作台正在退出");
  const args=[path.join(workspace,'src','gui.js'),'--no-open'];
@@ -76,6 +77,7 @@ function bindStation(window){
    }
    if(action==='quit'){app.quit();return}
    if(action==='open')return (await ready()).href;
+   if(action==='album')return api('vesper/album');
    if(action==='personas')return api('vesper/personas');
    if(action==='save'&&ids.includes(data?.id))return api('personas/save',{id:data.id,name:data.name,text:data.text,category:''});
    if(action==='stars'&&ids.includes(data))return api('vesper/stars?id='+data);

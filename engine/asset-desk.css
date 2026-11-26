@@ -1,0 +1,34 @@
+#workspace #assets {max-width:1180px}
+#workspace #assets .heading {margin-bottom:12px}
+#workspace #assets .heading h1 {margin:0;font-size:clamp(26px,2.8vw,39px)}
+#assets .heading p,#assets .heading .eyebrow {display:none}
+#assets .asset-tabs {display:flex;align-items:center;gap:6px;margin-bottom:15px;border-bottom:1px solid var(--line);padding-bottom:10px}
+#assets .asset-tabs button {min-height:34px;border-radius:10px}
+#assets .asset-tabs [aria-pressed=true] {background:var(--accent-soft);color:var(--text)}
+#assets .asset-tabs .primary {margin-left:auto}
+#assets .asset-pane[hidden] {display:none!important}
+#assets .meme-filters {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+#assets .meme-filters input {flex:1 1 170px;min-width:0}
+#assets #assetResult {margin:7px 0 12px}
+#assets #assetList {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(142px,100%),1fr));gap:12px;align-items:start}
+#assets #assetList>.empty,#assets #assetList>.secondary {grid-column:1/-1}
+#assets .vesper-asset-tile {display:grid;align-content:start;gap:4px;min-width:0;text-align:left;padding:0 0 10px;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--text)}
+#assets .vesper-asset-tile:hover,#assets .vesper-asset-tile:focus-visible {border-color:var(--accent)}
+#assets .vesper-asset-tile img {display:block;width:100%;aspect-ratio:1.2;object-fit:contain;padding:10px;background:radial-gradient(ellipse at 50% 80%,var(--accent-soft),transparent 73%)}
+#assets .vesper-asset-tile strong,#assets .vesper-asset-tile small {margin-inline:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#assets .vesper-asset-tile small {color:var(--muted);font-size:11px}
+#assets #packJobs:empty {display:none}
+#assets .asset-import-menu:popover-open {inset:0;margin:auto;width:min(340px,90vw);height:fit-content;display:grid;gap:8px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+#assets .asset-import-menu::backdrop {background:#08070c75}
+#assets .asset-glass[open] {box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(490px,calc(100vw - 30px));max-height:calc(100dvh - 24px);height:fit-content;overflow-y:auto;padding:20px;border-radius:22px;background:color-mix(in srgb,var(--surface) 94%,transparent);color:var(--text);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);box-shadow:inset 0 1px #fff2,0 18px 70px #0006;backdrop-filter:blur(20px)}
+#assets .asset-glass::backdrop {background:#0a080dc9;backdrop-filter:blur(4px)}
+#assets .asset-full {width:100%;height:clamp(108px,29dvh,270px);object-fit:contain;background:radial-gradient(ellipse at center,var(--accent-soft),transparent 70%);margin:8px 0}
+#assets .asset-detail-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#assets .asset-detail-head h2 {margin:0;overflow-wrap:anywhere}
+#assets .asset-glass p {margin:6px 0;overflow-wrap:anywhere}
+#assets .asset-glass .actions {display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+@media(max-width:860px){#assets #assetList{grid-template-columns:repeat(auto-fill,minmax(min(125px,100%),1fr))}#assets .asset-tabs button{padding-inline:10px}}
+
+#assets .asset-shelf-cover {width:100%;height:96px;object-fit:contain;background:radial-gradient(ellipse at center,var(--accent-soft),transparent 70%)}
+#assets .asset-learning-settings {margin-top:14px;padding:12px 0;border-top:1px solid var(--line)}
+#assets .asset-learning-settings summary {cursor:pointer;color:var(--text)}

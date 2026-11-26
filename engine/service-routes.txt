@@ -11,6 +11,11 @@ if(!localMomentAction && route!=='/api/wechat/window-send' && route.startsWith('
  !['/api/wechat/window-check','/api/wechat/detect','/api/wechat/use-system','/api/wechat/save','/api/wechat/stop','/api/wechat/open','/api/wechat/moments/plan','/api/wechat/moments/images/attach','/api/wechat/moments/images/remove','/api/wechat/moments/images/suggest','/api/wechat/moments/images/upload','/api/wechat/moments/comments/policy'].includes(route)){
  json(409,{error:'此操作需要可授权的微信适配器。当前版本可管理本地档案和草稿。'});return;
 }
+if(route==='/api/vesper/album' && req.method==='GET'){
+ const workspace=hostRuntime.wechat.workspace(), ids=await prepareAlbum(workspace);
+ const assets=new Map(workspace.store.assets().map(asset=>[asset.id,asset.name]));
+ json(200,Object.fromEntries(Object.entries(ids).map(([number,id])=>[number,assets.get(id)??null])));return;
+}
 if(route==='/api/vesper/personas' && req.method==='GET'){
  json(200,['default','campus'].map(id=>{const p=hostRuntime.store.persona(id);return {id,name:p.name,text:p.text}}));return;
 }

@@ -63,6 +63,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&immersive)exitScene
 leaveView.onclick=exitScenery;
 document.getElementById('scene-open').onclick=showWalls;
 const albumState={query:'',group:'全部',selected:null};
+let albumNames={};
 function showAlbum(){
  showCollection('伊蕾希娅表情册');const tools=el('div',null,'album-tools'),search=el('input'),filter=el('select');
  search.type='search';search.placeholder='搜索表情名称或编号';search.setAttribute('aria-label',search.placeholder);search.value=albumState.query;
@@ -70,24 +71,30 @@ function showAlbum(){
  for(const g of ['全部',...new Set(stickerCatalog.map(x=>x.group))]){const o=el('option',g);o.value=g;filter.append(o)}filter.value=albumState.group;
  const count=el('span',null,'album-count');count.role='status';tools.append(search,filter,count);
  const body=el('div',null,'album-body'),grid=el('div',null,'sticker-grid'),detail=el('section',null,'sticker-detail');
+ const nameOf=s=>albumNames[s.id]||s.name;
  function select(s){
    albumState.selected=s.id;
    for(const b of grid.children)b.setAttribute('aria-pressed',String(b.dataset.idNumber===s.id));
-   const pic=el('img');pic.src=s.src;pic.alt=s.name;
-   detail.replaceChildren(pic,el('h3',s.name),el('p','No. '+s.id+'　/　'+s.group));
+   const pic=el('img');pic.src=s.src;pic.alt=nameOf(s);
+   detail.replaceChildren(pic,el('h3',nameOf(s)),el('p','No. '+s.id+'　/　'+s.group),deskButton(albumNames[s.id]===null?'查看已移出的素材':'在素材工作台查看',()=>locateAlbumSticker(s.id),'desk-action'));
  }
  function filterList(){
    albumState.query=search.value;albumState.group=filter.value;
-   const q=search.value.trim().toLowerCase(),list=stickerCatalog.filter(s=>(filter.value==='全部'||s.group===filter.value)&&(s.id+s.name).toLowerCase().includes(q));
+   const q=search.value.trim().toLowerCase(),list=stickerCatalog.filter(s=>(filter.value==='全部'||s.group===filter.value)&&(s.id+s.name+nameOf(s)).toLowerCase().includes(q));
    count.textContent=list.length+' / '+stickerCatalog.length+' 张';grid.replaceChildren();grid.scrollTop=0;
    for(const s of list){
      const b=deskButton('',()=>select(s),'sticker-tile'),pic=el('img');pic.alt='';pic.loading='lazy';pic.src=s.src;
-     b.dataset.idNumber=s.id;b.append(pic,el('span',s.name));grid.append(b);
+     b.dataset.idNumber=s.id;b.append(pic,el('span',nameOf(s)));grid.append(b);
    }
    if(list.length){select(list.find(s=>s.id===albumState.selected)||list[0])}
    else{grid.append(el('p','没有匹配的表情'));detail.replaceChildren()}
  }
  search.oninput=filterList;filter.onchange=filterList;body.append(grid,detail);collection.append(tools,body);filterList();
+ window.observatory.album().then(names=>{
+   if(!body.isConnected||!collection.open)return;
+   if(JSON.stringify(names)===JSON.stringify(albumNames))return;
+   const pos=grid.scrollTop;albumNames=names;filterList();grid.scrollTop=pos;
+ }).catch(()=>{});
 }
 function appendCollectionEntry(ledger){
  const b=deskButton('打开专属表情册 · '+stickerCatalog.length+' 张',showAlbum,'album-entry');

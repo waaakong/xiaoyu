@@ -1,5 +1,16 @@
 const personaIds=['default','campus'];
-const stationUI={frame:null,origin:'',busy:false};
+const stationUI={frame:null,origin:'',busy:false,assetReady:false,pendingSticker:null};
+function locateAlbumSticker(id){
+  stationUI.pendingSticker=id;
+  dismissGallery();
+  go('desk');
+  deliverAlbumSelection();
+}
+function deliverAlbumSelection(){
+  if(!stationUI.pendingSticker||!stationUI.assetReady||page!=='desk')return;
+  stationUI.frame.contentWindow.postMessage({type:'locate-album-sticker',id:stationUI.pendingSticker},stationUI.origin);
+  stationUI.pendingSticker=null;
+}
 function deskButton(text,action,cls){const button=el('button',text,cls);button.type='button';button.onclick=action;return button}
 async function connectWorkbench(){
  const host=document.querySelector('.station-host');if(!host||stationUI.busy)return;
@@ -8,14 +19,20 @@ async function connectWorkbench(){
    const address=new URL(await window.observatory.open());
    stationUI.origin=address.origin;
    const frame=document.createElement('iframe');frame.title='本地服务工作区';
-   frame.src=address.href;stationUI.frame=frame;host.replaceChildren(frame);
+   stationUI.assetReady=false;frame.src=address.href;stationUI.frame=frame;host.replaceChildren(frame);
  }catch{host.replaceChildren(el('p','本地工作台服务未能启动。'),deskButton('重试连接',connectWorkbench,'desk-action'))}
  finally{stationUI.busy=false}
 }
 window.addEventListener('message',async event=>{
   if(event.origin!==stationUI.origin||event.source!==stationUI.frame?.contentWindow)return;
   const m=event.data;
-  if(m?.type==='panel'){
+  if(m?.type==='asset-desk-ready'){
+    stationUI.assetReady=true;deliverAlbumSelection();
+  }else if(m?.type==='open-desktop-album'){
+    if(!stickerCatalog.some(s=>s.id===m.id))return;
+    albumState.selected=m.id;albumState.query='';albumState.group='全部';showAlbum();
+    document.querySelector('.sticker-tile[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+  }else if(m?.type==='panel'){
     let error;
     try{await window.observatory.panel(m.kind,m.key)}catch(e){error=e.message}
     event.source.postMessage({type:'panel-result',id:m.id,error},event.origin);
