@@ -1,0 +1,43 @@
+#workspace #companion {max-width:1050px;margin-inline:auto}
+#companion .mood-heading,#companion .mood-filters,#companion .mood-actions,#companion .mood-nav {display:flex;align-items:center;gap:10px}
+#companion .mood-heading {justify-content:space-between;margin-bottom:17px;flex-wrap:wrap}
+#companion .mood-heading h1 {margin:0;font:500 clamp(26px,3vw,36px)/1.3 Georgia,SimSun,serif;letter-spacing:.06em}
+#companion .mood-nav {gap:2px;border:1px solid var(--line);border-radius:20px;padding:3px;background:var(--surface)}
+#companion .mood-nav button {border-radius:16px;color:var(--muted);min-height:30px;padding:4px 12px}
+#companion .mood-nav button[aria-pressed=true] {background:var(--accent-soft);color:var(--text)}
+#companion .mood-filters {gap:18px;margin-bottom:12px;flex-wrap:wrap}
+#companion .mood-filters:empty {display:none}
+#companion .mood-filters label {margin:0;display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted);font-size:13px}
+#companion .mood-filters .xy-select {width:clamp(120px,21vw,230px);max-width:100%}
+#companion [hidden] {display:none!important}
+#companion .mood-hero {display:grid;grid-template-columns:minmax(98px,23%) 1fr;gap:clamp(12px,3vw,36px);align-items:center;padding:18px 24px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(ellipse at 12% 75%,var(--accent-soft),transparent 57%),var(--surface)}
+#companion .mood-portrait {position:relative;display:grid;place-items:center;justify-self:center;isolation:isolate;width:min(100%,150px);aspect-ratio:1}
+#companion .mood-portrait img {object-fit:contain;width:100%;height:100%;filter:drop-shadow(0 4px 8px #07050a66)}
+#companion .mood-idle::before,#companion .mood-idle::after {content:'';position:absolute;width:56%;aspect-ratio:1;border-radius:50%;border:1px solid var(--line)}
+#companion .mood-idle::before {box-shadow:0 0 0 9px var(--surface),0 0 0 10px var(--line)}
+#companion .mood-idle::after {width:14%;border:0;background:radial-gradient(circle at 68% 30%,var(--surface) 0 42%,transparent 44%),var(--accent)}
+#companion .mood-copy {min-width:0;overflow-wrap:anywhere}
+#companion .mood-copy h2 {margin:0 0 5px;font:500 clamp(24px,3.3vw,38px)/1.3 Georgia,SimSun,serif}
+#companion .mood-style,#companion .mood-source {color:var(--accent);font-size:13px}
+#companion .mood-reason {margin:8px 0 10px;line-height:1.6}
+#companion .mood-actions {gap:8px;flex-wrap:wrap}
+#companion .mood-date,#companion .mood-note,#companion .mood-event time,#companion .mood-service small {color:var(--muted)}
+#companion .mood-timeline {margin-top:16px}
+#companion .mood-timeline h2,#companion .mood-panel>h2 {font-size:18px;margin:0 0 8px}
+#companion .mood-date {font-weight:500;font-size:13px;margin:14px 0 3px}
+#companion .mood-note {margin:6px 0}
+#companion .mood-event {border-bottom:1px solid var(--line);padding:5px 0}
+#companion .mood-event summary {display:grid;grid-template-columns:auto 54px 72px 1fr;gap:10px;align-items:baseline;padding:6px 0;cursor:pointer}
+#companion .mood-event summary::before {content:'›';color:var(--muted)}
+#companion .mood-event[open] summary::before {transform:rotate(90deg)}
+#companion .mood-event strong {font-weight:500;overflow-wrap:anywhere}
+#companion .mood-event time {font-variant-numeric:tabular-nums}
+#companion .mood-event p,#companion .mood-measures p {margin:4px 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+#companion .mood-measures,#companion .mood-panel {padding:12px 0;border-bottom:1px solid var(--line)}
+#companion .mood-system summary,#companion .mood-measures summary {cursor:pointer}
+#companion .mood-axes {display:flex;gap:4px 18px;flex-wrap:wrap;font-size:13px}
+#companion .mood-service {display:grid;grid-template-columns:1.1fr .75fr 1fr 2fr;gap:8px;padding:8px 0;align-items:baseline;border-bottom:1px solid var(--line)}
+#companion .mood-panel>p {margin:5px 0;overflow-wrap:anywhere}
+#companion .mood-section-head {display:flex;align-items:baseline;justify-content:space-between}
+@media(max-width:850px){#companion .mood-portrait{max-width:118px}#companion .mood-hero{padding:13px 17px}#companion .mood-heading{margin-bottom:10px}}
+@media(max-width:560px){#companion .mood-heading h1{font-size:24px}#companion .mood-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}#companion .mood-filters label{display:grid;gap:3px}#companion .mood-filters .xy-select{width:100%}#companion .mood-hero{grid-template-columns:minmax(65px,24%) 1fr;padding:12px}#companion .mood-service{grid-template-columns:1fr 1fr}#companion .mood-event summary{grid-template-columns:auto 42px 57px 1fr;gap:6px}}
