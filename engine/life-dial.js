@@ -50,10 +50,10 @@ export function installLifeDial({life, node, button, edit, notice, viewText, get
   }
 
   function configure(group,c) {
+    if(group==='schedule')return openSchedule(c,!!account());
     const check=(name,label)=>({name,label,type:'checkbox',value:c[name]});
     const num=(name,label,min,max)=>({name,label,type:'number',value:c[name],min,max,required:true});
     const groups={
-      schedule:['编辑作息',[check('enabled','启用生活节律'),{name:'timeZone',label:'作息时区',value:c.timeZone,required:true},num('awakeStart','活跃开始（小时）',0,23),num('awakeEnd','活跃结束（小时）',0,23)],'使用 24 小时制。结束早于开始表示跨午夜，两者相同表示全天活跃。'],
       random:['本地行为',[check('randomEnabled','允许随机本地行为'),num('randomMinutes','间隔（分钟）',30,10080),num('randomJitterMinutes','随机浮动（分钟）',0,120),num('idleMinutes','至少空闲（分钟）',1,10080),num('randomDailyLimit','24 小时行为上限',1,10)],'达到排期后，还要满足活跃时段、空闲时长和次数限制。'],
       review:['模型复核',[check('reviewEnabled','允许后台调用模型复核心情'),num('reviewEvery','复核间隔（对话轮数）',1,100),num('reviewDailyLimit','24 小时调用上限',1,50),num('reviewTokenLimit','24 小时 token 预算',100,100000)],'复核会消耗模型额度，结果保存在本机。'],
       notify:['聊天通知',[check('notifyEnabled','允许将状态通知发到聊天'),{name:'notifyScope',label:'接收聊天',type:'select',options:[['','不选择'],...contacts().map(v=>[v.scope,v.name+' · '+v.peer])],value:c.notifyScope},num('notifyDailyLimit','24 小时通知上限',1,30)],'仅向所选已授权聊天发送状态通知，遵守免打扰时段。']
@@ -68,6 +68,72 @@ export function installLifeDial({life, node, button, edit, notice, viewText, get
       notice(title+'已保存');
     },canSave?hint:'在「微信接入」核验账号后，可保存此微信空间的设置。','保存设置');
     saveButton.disabled=!canSave;
+  }
+
+  function openSchedule(c,canSave) {
+    const hours=Array.from({length:24},(_,h)=>[String(h),hourText(h)]);
+    const saveButton=openSheet('编辑作息',[
+      {name:'enabled',label:'启用生活节律',type:'checkbox',value:c.enabled},
+      {name:'awakeStart',label:'活跃开始',type:'select',options:hours,value:String(c.awakeStart)},
+      {name:'awakeEnd',label:'活跃结束',type:'select',options:hours,value:String(c.awakeEnd)},
+      {name:'timeZone',label:'作息时区',value:c.timeZone,required:true}
+    ],async ({enabled,awakeStart,awakeEnd,timeZone})=>{
+      await api('life/settings',{enabled,awakeStart:Number(awakeStart),awakeEnd:Number(awakeEnd),timeZone:timeZone.trim()});
+      await refresh('life');notice('作息已保存');
+    },canSave?'按所选时区执行。':'核验微信账号后可保存。','保存作息');
+    saveButton.disabled=!canSave;
+    const dialog=document.getElementById('editor'),fields=document.getElementById('editorFields');
+    dialog.classList.add('schedule-editor');
+    const field=name=>document.getElementById('edit-'+name);
+    const enabled=field('enabled'),start=field('awakeStart'),end=field('awakeEnd'),zone=field('timeZone');
+    enabled.setAttribute('role','switch');
+    const toggle=enabled.closest('label');toggle.classList.add('schedule-switch');
+    const range=node('div','schedule-range');
+    range.append(start.closest('label'),end.closest('label'));
+    const summary=node('div','schedule-summary'),duration=node('strong'),dayType=node('span');
+    summary.setAttribute('role','status');summary.append(duration,dayType);
+    const strip=node('div','schedule-strip'),early=node('i'),late=node('i');
+    strip.setAttribute('aria-hidden','true');strip.append(early,late);
+    const ticks=node('div','schedule-ticks');
+    ticks.setAttribute('aria-hidden','true');
+    for(const hour of ['00','06','12','18','24'])ticks.append(node('span','',hour));
+    const preview=node('div','schedule-preview');preview.append(summary,strip,ticks);
+    const zoneField=zone.closest('label');zoneField.classList.add('schedule-zone');
+    const zones=node('datalist');zones.id='schedule-zones';
+    for(const id of new Set([c.timeZone,'Asia/Shanghai','UTC',...(Intl.supportedValuesOf?.('timeZone')||[])])){
+      const option=node('option');option.value=id;zones.append(option);
+    }
+    zone.setAttribute('list',zones.id);zone.spellcheck=false;
+    zone.oninput=()=>zone.setCustomValidity('');
+    zone.onchange=()=>{
+      try {new Intl.DateTimeFormat('zh-CN',{timeZone:zone.value.trim()});zone.setCustomValidity('');}
+      catch {zone.setCustomValidity('请填写有效时区，例如 Asia/Shanghai。');}
+    };
+    fields.replaceChildren(toggle,range,preview,zoneField,zones);
+    function segment(el,left,right){
+      el.style.left=(left/24*100)+'%';
+      el.style.width=((right-left)/24*100)+'%';
+    }
+    function update(){
+      const a=Number(start.value),b=Number(end.value),span=(b-a+24)%24||24;
+      duration.textContent='活跃 '+span+' 小时';
+      dayType.textContent=!enabled.checked?'节律已暂停':a===b?'全天活跃':b<a?'次日结束':'当日结束';
+      preview.classList.toggle('paused',!enabled.checked);
+      segment(early,a===b?0:a,a>=b?24:b);
+      segment(late,0,a>b?b:0);
+    }
+    for(const input of [start,end,enabled])input.addEventListener('change',update);
+    update();
+    let connect;
+    if(!canSave){
+      connect=node('button','quiet schedule-connect','前往微信接入');connect.type='button';
+      connect.onclick=()=>{
+        document.getElementById('closeEditor').click();
+        if(!dialog.open)document.querySelector('#primaryNavigation [data-page="wechatConnection"]')?.click();
+      };
+      saveButton.before(connect);
+    }
+    dialog.addEventListener('close',()=>{dialog.classList.remove('schedule-editor');connect?.remove();},{once:true});
   }
 
   function manualReview() {

@@ -40,5 +40,33 @@
 #editor.rhythm-sheet .dialog-heading,#editor.rhythm-sheet .save-bar {flex:none}
 #editor.rhythm-sheet #editorSave {background:var(--accent);color:var(--control-selected-ink);border-color:transparent}
 body.low-effects #editor.rhythm-sheet[open] {background:var(--surface);backdrop-filter:none}
+#editor.schedule-editor[open] {width:min(510px,calc(100vw - 28px));padding:20px 24px;border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));box-shadow:0 18px 60px #05030970}
+#editor.schedule-editor .dialog-heading {margin:0 0 14px;align-items:center}
+#editor.schedule-editor #editorTitle {font:500 26px/1.3 Georgia,SimSun,serif;letter-spacing:.06em}
+#editor.schedule-editor #editorFields {display:grid;gap:12px;padding:2px 3px 4px}
+#editor.schedule-editor #editorFields label {margin:0}
+#editor.schedule-editor label.schedule-switch {display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;min-height:32px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:14px;color:var(--text);cursor:pointer}
+#editor.schedule-editor .schedule-switch input {appearance:none;position:relative;width:36px;min-width:36px;height:22px;min-height:22px;flex:0 0 36px;margin:0;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--surface);cursor:pointer}
+#editor.schedule-editor .schedule-switch input:checked {background:var(--accent);border-color:transparent}
+#editor.schedule-editor .schedule-switch input::after {content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--muted)}
+#editor.schedule-editor .schedule-switch input:checked::after {left:17px;background:var(--control-selected-ink)}
+#editor.schedule-editor .schedule-range {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#editor.schedule-editor .schedule-range label {display:grid;gap:5px;min-width:0;color:var(--muted);font-size:12px}
+#editor.schedule-editor .schedule-range .xy-select {width:100%}
+#editor.schedule-editor .schedule-range .xy-select-trigger {min-height:44px;border-radius:10px;padding-inline:12px;font:500 23px/1.2 Georgia,serif;font-variant-numeric:tabular-nums;color:var(--text)}
+#editor.schedule-editor .schedule-preview {padding:10px 12px;border-radius:10px;background:var(--accent-soft)}
+#editor.schedule-editor .schedule-summary,#editor.schedule-editor .schedule-ticks {display:flex;justify-content:space-between;align-items:baseline}
+#editor.schedule-editor .schedule-summary strong {font-size:13px;font-weight:600;color:var(--text)}
+#editor.schedule-editor .schedule-summary span,#editor.schedule-editor .schedule-ticks {font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+#editor.schedule-editor .schedule-strip {height:5px;margin:9px 0 4px;border-radius:6px;overflow:hidden;position:relative;background:var(--line)}
+#editor.schedule-editor .schedule-strip i {position:absolute;top:0;bottom:0;background:var(--accent)}
+#editor.schedule-editor .paused .schedule-strip i {background:var(--muted)}
+#editor.schedule-editor label.schedule-zone {display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+#editor.schedule-editor .schedule-zone input {flex:1;min-width:0;width:auto;margin:0}
+#editor.schedule-editor .save-bar {display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+#editor.schedule-editor .save-bar #editorHint {flex:1 1 110px;color:var(--muted)}
+#editor.schedule-editor .save-bar button {width:auto;margin:0;min-height:34px;border-radius:9px}
+#editor.schedule-editor .save-bar #editorSave:disabled {opacity:1;color:var(--muted);background:var(--surface);border:1px solid var(--line)}
+@media(max-height:560px){#editor.schedule-editor[open]{padding:15px 18px}#editor.schedule-editor #editorForm{max-height:calc(100dvh - 54px)}#editor.schedule-editor #editorFields{gap:9px}}
 @media(max-width:860px){#life .rhythm-hero {grid-template-columns:30% 1fr;padding:14px 20px}#life .rhythm-dial{max-width:152px}#life .rhythm-policy{gap:8px}}
 @media(max-width:570px){#life .rhythm-hero{padding:12px;gap:10px;grid-template-columns:minmax(95px,31%) 1fr}#life .rhythm-info h2{font-size:23px}#life .rhythm-policy{grid-template-columns:1fr auto;gap:2px 8px}#life .rhythm-policy p{grid-column:1}#life .rhythm-policy button{grid-column:2;grid-row:1/3}#life .rhythm-schedule{font-size:12px}#life .rhythm-mark{font-size:9px}}
