@@ -170,3 +170,4 @@ require('./install-emotion-window.cjs')(target);
 require('./install-video-desk.cjs')(target);
 require('./install-memory-overview.cjs')(target);
 rewrite('src/gui.js',"'memory-star-map.css','star-map-canvas.js'","'memory-star-map.css','star-map-canvas.js','memory-overview.js'");
+require('./install-memory-library.cjs')(target);
