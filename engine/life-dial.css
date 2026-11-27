@@ -1,0 +1,44 @@
+#workspace #life {max-width:1060px;margin-inline:auto}
+#life .rhythm-head {display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+#life .rhythm-head h1 {margin:0;font:500 clamp(26px,3vw,36px)/1.3 Georgia,SimSun,serif;letter-spacing:.06em}
+#life .rhythm-hero {display:grid;grid-template-columns:minmax(186px,34%) 1fr;align-items:center;gap:clamp(16px,3vw,44px);padding:16px 26px;border-radius:18px;border:1px solid var(--line);color:var(--text);background:radial-gradient(ellipse at 16% 52%,var(--accent-soft),transparent 49%),var(--surface)}
+#life .rhythm-dial {position:relative;justify-self:center;isolation:isolate;width:min(100%,220px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,transparent 32%,var(--line) 32.7%,transparent 33.4%);color:var(--accent)}
+#life .rhythm-ticks,#life .rhythm-orbit,#life .rhythm-hand {position:absolute;inset:0;border-radius:50%}
+#life .rhythm-ticks {inset:1%;background:repeating-conic-gradient(from -.5deg,var(--accent) 0deg 1deg,transparent 1deg 15deg),repeating-conic-gradient(var(--line) 0deg 1deg,transparent 1deg 3.75deg);mask:radial-gradient(closest-side,transparent 93%,black 94%);opacity:.8}
+#life .rhythm-orbit {inset:7%;background:conic-gradient(from var(--arc-start),var(--accent) 0deg var(--arc-span),var(--line) var(--arc-span) 360deg);mask:radial-gradient(closest-side,transparent 95%,black 96%);opacity:.85}
+#life .rhythm-hand {inset:7%;pointer-events:none}
+#life .rhythm-moon {position:absolute;left:50%;top:1%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 72% 30%,#29202d 0 37%,transparent 42%),#f4deee;box-shadow:0 0 8px #d8b5d780}
+#life .rhythm-mark {position:absolute;color:var(--muted);font:11px/1 ui-monospace,monospace}
+#life .m0 {left:50%;top:13%;transform:translateX(-50%)} #life .m2 {bottom:13%;left:50%;transform:translateX(-50%)}
+#life .m1 {right:12%;top:50%;transform:translateY(-50%)} #life .m3 {left:12%;top:50%;transform:translateY(-50%)}
+#life .rhythm-time {position:absolute;inset:0;display:grid;place-items:center;color:var(--text);font:500 clamp(22px,3.1vw,36px)/1 Georgia,serif;font-variant-numeric:tabular-nums}
+#life .rhythm-info {min-width:0}
+#life .rhythm-zone {font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+#life .rhythm-zone span:first-child {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#life .rhythm-info h2 {margin:6px 0;font:500 clamp(25px,3.6vw,42px)/1.25 Georgia,SimSun,serif}
+#life .rhythm-schedule {margin:6px 0 14px;color:var(--muted);font-variant-numeric:tabular-nums}
+#life .rhythm-policies {margin:14px 0 0}
+#life .rhythm-policy {display:grid;grid-template-columns:minmax(160px,28%) 1fr auto;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:9px 4px}
+#life .rhythm-policy-label {display:flex;align-items:center;gap:10px}
+#life .rhythm-policy h3,#life .rhythm-policy p {margin:0}
+#life .rhythm-policy h3 {font-size:15px}
+#life .rhythm-policy p,#life .rhythm-empty,#life .rhythm-tools small,#life .rhythm-event time {color:var(--muted)}
+#life .rhythm-state {color:var(--muted);font-size:12px}
+#life .rhythm-state.is-on {color:var(--accent)}
+#life .rhythm-tools {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px}
+#life .rhythm-tools button:last-child {margin-left:auto}
+#life .rhythm-events {margin-top:16px}
+#life .rhythm-events h2 {font-size:18px;margin:0}
+#life .rhythm-empty {margin:6px 0 12px}
+#life .rhythm-event {padding:7px 0;display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#life .rhythm-event time {flex:none;font-variant-numeric:tabular-nums}
+#life .rhythm-log {padding:12px 0;border-top:1px solid var(--line)}
+#life .rhythm-log summary {cursor:pointer}
+#editor.rhythm-sheet[open] {box-sizing:border-box;max-height:calc(100dvh - 24px);border-radius:20px;overflow:hidden;background:rgba(var(--glass-rgb),max(.89,var(--glass-opacity)));backdrop-filter:blur(var(--glass-blur))}
+#editor.rhythm-sheet #editorForm {display:flex;flex-direction:column;max-height:calc(100dvh - 82px);min-height:0}
+#editor.rhythm-sheet #editorFields {overflow:auto;overscroll-behavior:contain;min-height:0}
+#editor.rhythm-sheet .dialog-heading,#editor.rhythm-sheet .save-bar {flex:none}
+#editor.rhythm-sheet #editorSave {background:var(--accent);color:var(--control-selected-ink);border-color:transparent}
+body.low-effects #editor.rhythm-sheet[open] {background:var(--surface);backdrop-filter:none}
+@media(max-width:860px){#life .rhythm-hero {grid-template-columns:30% 1fr;padding:14px 20px}#life .rhythm-dial{max-width:152px}#life .rhythm-policy{gap:8px}}
+@media(max-width:570px){#life .rhythm-hero{padding:12px;gap:10px;grid-template-columns:minmax(95px,31%) 1fr}#life .rhythm-info h2{font-size:23px}#life .rhythm-policy{grid-template-columns:1fr auto;gap:2px 8px}#life .rhythm-policy p{grid-column:1}#life .rhythm-policy button{grid-column:2;grid-row:1/3}#life .rhythm-schedule{font-size:12px}#life .rhythm-mark{font-size:9px}}
