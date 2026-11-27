@@ -167,3 +167,4 @@ require('./install-social-desk.cjs')(target);
 require('./install-persona-archive.cjs')(target);
 require('./install-life-dial.cjs')(target);
 require('./install-emotion-window.cjs')(target);
+require('./install-video-desk.cjs')(target);
