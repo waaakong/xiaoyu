@@ -164,3 +164,4 @@ require('./install-asset-desk.cjs')(target);
 require('./install-display.cjs')(target);
 
 require('./install-social-desk.cjs')(target);
+require('./install-persona-archive.cjs')(target);
