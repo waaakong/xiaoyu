@@ -172,6 +172,7 @@ require('./install-memory-overview.cjs')(target);
 rewrite('src/gui.js',"'memory-star-map.css','star-map-canvas.js'","'memory-star-map.css','star-map-canvas.js','memory-overview.js'");
 require('./install-memory-library.cjs')(target);
 require('./install-people-dossier.cjs')(target);
+require('./install-note-shelf.cjs')(target);
 rewrite('ui/theme.js',"let completed=false,failed=false,stage=", "const boot=(phase,stage)=>parent.postMessage({type:'station-boot',phase,stage},'vesper://app');boot('start');let completed=false,failed=false,stage=");
 rewrite('ui/theme.js','if(!busy())return;failed=true;', "if(!busy())return;boot('failed',stage);failed=true;");
 rewrite('ui/theme.js','if(!failed)stage=String(value).slice(0,80);', "if(!failed){stage=String(value).slice(0,80);boot('stage',stage);}");

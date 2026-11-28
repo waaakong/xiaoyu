@@ -1,0 +1,58 @@
+#workspace :is(#diary,#notebook) {max-width:1020px;margin-inline:auto}
+:is(#notebook,#diary) :is(.ns-head,.ns-tools,.ns-days,.ns-actions) {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+:is(#notebook,#diary) .ns-head {justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line)}
+:is(#notebook,#diary) h1 {font:500 clamp(26px,3vw,38px)/1.25 Georgia,SimSun,serif;margin:0}
+:is(#notebook,#diary) .ns-tools {align-items:end;margin:10px 0}
+:is(#notebook,#diary) .ns-tools label {display:grid;gap:3px;width:clamp(115px,23%,220px);min-width:0;margin:0}
+:is(#notebook,#diary) .ns-tools :is(input,.xy-select,select) {width:100%;min-width:0;margin:0}
+:is(#notebook,#diary) :is(.ns-tools label>span:first-child,small,.ns-empty,.ns-excerpt) {font-size:13px;color:var(--muted)}
+#notebook .ns-list h2 {margin:14px 0 5px;font-size:16px}
+#notebook .ns-row {display:grid;text-align:left;gap:5px;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;width:100%;padding:12px 6px;color:var(--text)}
+#notebook .ns-row:hover,#notebook .ns-row:focus-visible {background:var(--accent-soft)}
+#notebook .ns-excerpt,#notebook .ns-row strong {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#notebook .ns-row .ns-link {color:var(--accent)}
+#diary .ns-days {gap:4px;border-bottom:1px solid var(--line);padding:2px 0 8px}
+#diary .ns-days button {padding:5px 10px;border-radius:99px;min-height:30px}
+#diary .ns-days [aria-pressed=true] {background:var(--accent-soft);color:var(--accent)}
+#diary .ns-days [aria-pressed=true]::before {content:'☾';margin-right:4px}
+#diary .ns-reading {max-width:78ch;margin:16px 0 22px}
+#diary .ns-reading h2 {margin:6px 0;font:500 clamp(21px,2.6vw,30px)/1.4 Georgia,SimSun,serif;overflow-wrap:anywhere}
+#diary .ns-prose {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;margin:6px 0 12px}
+#diary .ns-empty {padding:16px 0}
+#diary .ns-manage {border-top:1px solid var(--line);padding-top:12px}
+#diary .ns-manage summary,#editor .mo-detail summary {cursor:pointer;color:var(--text)}
+#diary .ns-manage>.ns-actions,#editor .ns-actions {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+@media(max-width:600px){
+  :is(#notebook,#diary) .ns-tools {gap:6px}
+  :is(#notebook,#diary) .ns-tools label {flex:1}
+  #diary .ns-days button {padding:4px 6px}
+}
+#diary .ns-date-field {display:grid;gap:3px;min-width:0}
+#diary .ns-date-field>span {font-size:13px;color:var(--muted)}
+.ld-trigger {display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-height:37px;padding:6px 12px;border-radius:11px;color:var(--text);background:var(--control-fill);border:1px solid var(--line);font:inherit;font-size:14px}
+.ld-mark {color:var(--accent);font-size:17px}
+.ld-chevron {color:var(--muted)}
+dialog.ld-dialog {box-sizing:border-box;width:min(334px,calc(100vw - 24px));max-height:calc(100dvh - 16px);margin:auto;overflow:auto;padding:18px 20px 12px;color:var(--text);border:1px solid var(--line);border-radius:20px;background:linear-gradient(150deg,var(--accent-soft),transparent 58%),rgba(var(--glass-rgb),.97);box-shadow:0 16px 65px #0008,inset 0 1px #ffffff16}
+.ld-dialog::backdrop {background:#0b091058;backdrop-filter:blur(3px)}
+.ld-dialog :is(.ld-heading,.ld-month,.ld-foot) {display:flex;align-items:center;gap:6px}
+.ld-dialog .ld-heading {justify-content:space-between;margin-bottom:8px}
+.ld-dialog h2 {font:500 22px/1.4 Georgia,SimSun,serif;margin:0}
+.ld-dialog .ld-month {justify-content:space-between}
+.ld-dialog .ld-month :is(input,select) {width:auto;min-width:0;min-height:32px;margin:0}
+.ld-dialog .ld-month input {max-width:82px}
+.ld-dialog .ld-week,.ld-dialog .ld-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;text-align:center}
+.ld-dialog .ld-week {margin:12px 0 4px;color:var(--muted);font-size:12px}
+.ld-dialog .ld-grid button {position:relative;display:grid;place-items:center;min-width:0;min-height:36px;margin:0;padding:0;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--text);font-variant-numeric:tabular-nums}
+.ld-dialog .ld-grid button:hover {background:var(--accent-soft)}
+.ld-dialog .ld-grid [aria-current=date] {border-color:var(--line)}
+.ld-dialog .ld-grid [aria-pressed=true] {background:var(--accent-soft);box-shadow:inset 2px 0 var(--accent);color:var(--accent)}
+.ld-dialog .ld-grid [aria-pressed=true]::before {content:"";position:absolute;right:3px;top:2px;width:7px;height:7px;border-radius:50%;box-shadow:-2px 1px 0 var(--accent);transform:rotate(-22deg);opacity:.85}
+.ld-dialog .ld-heading>button,.ld-dialog .ld-month>button {min-width:34px;min-height:34px;font-size:19px;line-height:1}
+.ld-dialog .ld-grid .ld-has::after,.ld-legend::before {content:"";width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.ld-dialog .ld-grid .ld-has::after {position:absolute;bottom:3px;left:calc(50% - 2px)}
+.ld-dialog .ld-foot {justify-content:flex-end;border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.ld-legend {margin-right:auto;color:var(--muted)}
+.ld-legend::before {display:inline-block;margin:0 6px 2px 0}
+body.low-effects .ld-dialog {background:var(--surface)}
+body.low-effects .ld-dialog::backdrop {backdrop-filter:none}
+@media(max-width:540px){#diary .ns-date-field {width:100%} #diary .ld-trigger {justify-content:flex-start}}
