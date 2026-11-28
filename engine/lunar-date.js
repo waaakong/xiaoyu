@@ -5,25 +5,31 @@ const utc=value=>new Date(value+'T12:00:00Z');
 const monthNames=Array.from({length:12},(_,i)=>(i+1)+' 月');
 const formatDay=s=>s.replace(/^(\d+)-(\d+)-(\d+)$/,(_,y,m,d)=>y+'年'+Number(m)+'月'+Number(d)+'日');
 
-export function lunarDateButton({node,api,value,choose,range,title='选择日期',optional=false}){
+export function lunarDateButton({node,api,value,choose,range,title='选择日期',optional=false,readValue}){
   const trigger=node('button','ld-trigger');
-  trigger.type='button';trigger.setAttribute('aria-haspopup','dialog');
+  trigger.type='button';trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');
   function label(){
+    if(readValue)value=readValue();
     trigger.replaceChildren(node('span','ld-mark','☾'),node('span','',value?formatDay(value):title),node('span','ld-chevron','⌄'));
     trigger.setAttribute('aria-label',title+'，'+(value?formatDay(value):'未选择'));
   }
   label();
-  trigger.onclick=()=>{
+  trigger.addEventListener('lunar-sync',label);
+  trigger.onclick=event=>{
     if(trigger.getAttribute('aria-expanded')==='true')return;
+    label();
     const current=localDay();let cursor=utc(value||current),shown='',sequence=0;
     const dialog=node('dialog','ld-dialog'),head=node('header','ld-heading'),h=node('h2','',title);
     const controls=node('div','ld-month'),week=node('div','ld-week'),grid=node('div','ld-grid'),foot=node('footer','ld-foot');
     dialog.setAttribute('aria-label',title);
+    dialog.classList.toggle('ld-keyboard',event.detail===0);
+    dialog.onkeydown=()=>dialog.classList.add('ld-keyboard');
+    dialog.onpointermove=dialog.onpointerdown=()=>dialog.classList.remove('ld-keyboard');
     function action(text,fn,name=text){
-      const b=node('button','quiet',text);b.type='button';b.title=name;b.setAttribute('aria-label',name);b.onclick=fn;return b;
+      const b=node('button','quiet',text);b.type='button';b.setAttribute('aria-label',name);b.onclick=fn;return b;
     }
     function pick(date){
-      value=date;label();dialog.close();choose(date);
+      value=date;dialog.close();choose(date);label();
     }
     head.append(h,action('×',()=>dialog.close(),'关闭日历'));
     const year=node('input'),month=node('select');
@@ -87,4 +93,22 @@ export function lunarDateButton({node,api,value,choose,range,title='选择日期
     dialog.onclose=()=>{sequence++;trigger.setAttribute('aria-expanded','false');dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});};
   };
   return trigger;
+}
+
+export function bindLunarInput({node,api,input,title,range}){
+  input.hidden=true;
+  const trigger=lunarDateButton({node,api,title,range,readValue:()=>input.value,optional:!input.required,
+    choose:value=>{
+      input.value=value;
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+    }});
+  input.after(trigger);
+  if(input.id){
+    trigger.id=input.id+'-picker';
+    const label=input.closest('label');
+    if(label)label.htmlFor=trigger.id;
+  }
+  input.addEventListener('invalid',e=>{e.preventDefault();trigger.focus();trigger.click();});
+  return ()=>trigger.dispatchEvent(new Event('lunar-sync'));
 }

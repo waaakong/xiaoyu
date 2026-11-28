@@ -1,0 +1,34 @@
+#workspace #learning {max-width:1000px;margin-inline:auto}
+#learning .li-head,#learning .li-filters,#learning .li-tabs,.li-actions {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#learning .li-head {justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--line)}
+#learning h1 {margin:0;font:500 clamp(26px,3vw,37px)/1.25 Georgia,SimSun,serif}
+#learning .li-filters {margin:12px 0;align-items:end}
+#learning .li-filters label {display:grid;gap:3px;margin:0;width:min(32%,235px);min-width:0}
+#learning .li-filters :is(.xy-select,select) {width:100%;min-width:0;margin:0}
+#learning .li-filters label>span:first-child,#learning small,#editor .li-sheet small,.li-small {font-size:12px;color:var(--muted)}
+#learning .li-tabs {gap:4px;border-bottom:1px solid var(--line);padding-bottom:6px}
+#learning .li-tabs button {min-height:30px;border-radius:99px;padding:4px 12px}
+#learning .li-tabs [aria-pressed=true] {background:var(--control-fill);color:var(--text)}
+#learning .li-tabs button:first-child[aria-pressed=true] {background:var(--accent-soft);color:var(--accent)}
+#learning .li-row,#editor .li-row {width:100%;display:grid;gap:5px;position:relative;padding:13px 8px 13px 15px;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--text);background:transparent;text-align:left}
+#learning .li-row:is(:hover,:focus-visible),#editor .li-row:is(:hover,:focus-visible) {background:var(--control-fill)}
+.li-row strong {font-size:16px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+#learning .li-row[data-status=pending]::before {content:'';position:absolute;left:1px;top:20px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+#learning .li-empty {padding:16px 4px;font-size:14px;color:var(--muted)}
+#learning .li-tools {margin-top:14px;padding:9px 0;border-top:1px solid var(--line)}
+.li-tools summary {cursor:pointer;color:var(--muted)}
+.li-actions {margin:12px 0 5px}
+.li-job {display:grid;gap:3px;padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#editor:has(.li-sheet) {border-radius:20px;background:linear-gradient(150deg,var(--accent-soft),transparent 44%),rgba(var(--glass-rgb),.97)}
+#editor:has(.li-sheet) .save-bar {display:none}
+#editor .li-sheet {overflow-wrap:anywhere}
+#editor .li-proposal {font-size:19px;line-height:1.6;white-space:pre-wrap;margin:10px 0}
+#editor .li-sheet :is(h3,blockquote) {margin:12px 0 4px}
+#editor .li-sheet h3 {font-size:15px}
+#editor .li-sheet blockquote {padding:4px 12px;border-left:2px solid var(--line)}
+#editor .li-sheet blockquote p,#editor .li-compare p {white-space:pre-wrap;line-height:1.75;margin:4px 0}
+#editor .li-compare {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#editor .li-compare section {padding:0 10px 10px;border:1px solid var(--line);border-radius:12px}
+#editor .li-sheet .primary {color:var(--bg);background:var(--accent)}
+body.low-effects #editor:has(.li-sheet){background:var(--surface)}
+@media(max-width:650px){#editor .li-compare{grid-template-columns:1fr}#learning .li-filters label{flex:1}}

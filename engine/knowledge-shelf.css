@@ -1,0 +1,35 @@
+#workspace #knowledge {max-width:1050px;margin-inline:auto}
+#knowledge .ks-head,#knowledge .ks-actions,#editor .ks-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#knowledge .ks-head {justify-content:space-between;border-bottom:1px solid var(--line);padding:0 0 12px}
+#knowledge h1 {margin:0;font:500 clamp(26px,3vw,38px)/1.25 Georgia,SimSun,serif}
+#knowledge .ks-filters {display:flex;gap:8px;align-items:end;margin:12px 0 0}
+#knowledge .ks-filters label {display:grid;gap:3px;margin:0;width:22%;min-width:0}
+#knowledge .ks-filters input {flex:1;min-width:0}
+#knowledge .ks-filters :is(input,select,.xy-select) {width:100%;margin:0}
+#knowledge .ks-filters label>span:first-child,#knowledge .ks-count,#knowledge .ks-origin,#editor .ks-detail small {font-size:12px;color:var(--muted)}
+#knowledge .ks-count {margin:12px 0 3px}
+#knowledge .ks-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,24%) 6em;align-items:center;gap:14px;width:100%;min-width:0;padding:11px 8px;text-align:left;color:var(--text);border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+#knowledge .ks-row:hover,#knowledge .ks-row:focus-visible {background:var(--accent-soft)}
+#knowledge .ks-summary {display:grid;min-width:0;gap:4px}
+#knowledge .ks-row :is(strong,.ks-excerpt,.ks-origin) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#knowledge .ks-summary strong {font-size:16px}
+#knowledge .ks-excerpt,#knowledge .ks-empty,#editor .ks-muted {font-weight:400;color:var(--muted)}
+#knowledge .ks-source {color:var(--accent);font-size:12px;text-align:right}
+#editor .ks-prose {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;margin:10px 0 18px}
+#editor .ks-detail h3 {margin:16px 0 5px;font-size:15px}
+#editor .ks-detail details,#editor .ks-advanced {padding:8px 0;border-top:1px solid var(--line)}
+#editor :is(.ks-detail,.ks-advanced) summary {cursor:pointer;color:var(--accent)}
+#editor .ks-detail .ks-related {display:block;max-width:100%;text-align:left;overflow-wrap:anywhere}
+#editor .ks-actions {border-top:1px solid var(--line);margin-top:16px;padding-top:10px}
+#editor .ks-advanced label {margin-top:10px}
+#editor .ks-advanced label[hidden] {display:none}
+#editor label:has(.ld-trigger) .ld-trigger {width:100%}
+#editor input[type=date][hidden],#starMap input[type=date][hidden] {display:none}
+@media(max-width:640px){
+  #knowledge .ks-head {align-items:flex-start}
+  #knowledge .ks-filters {flex-wrap:wrap}
+  #knowledge .ks-filters input {flex:1 0 100%}
+  #knowledge .ks-filters label {flex:1}
+  #knowledge .ks-row {grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+  #knowledge .ks-summary {grid-column:1/-1}
+}

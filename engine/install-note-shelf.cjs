@@ -37,12 +37,13 @@ module.exports=function installNoteShelf(target){
   ]);
   patch('src/gui.js',[
     ["'memory-library.js','people-dossier.js'", "'memory-library.js','people-dossier.js','note-shelf.js','lunar-date.js'"],
-    ["if(route==='/api/notebook'){json(200,runtime.notebook.dashboard());return;}",`if(route==='/api/notebook/notes'){
+    ["if(route==='/api/notebook'){json(200,runtime.notebook.dashboard());return;}",`if(route==='/api/notebook/notes'||route==='/api/knowledge/notes'){
         const scope=url.searchParams.get('scope')||'',personaId=url.searchParams.get('personaId')||'';
         if(scope)runtime.assertScope(scope);
         const link=runtime.store.db.prepare('SELECT date FROM notebook_entries WHERE noteId=? AND scope=? AND personaId=?');
         const refs=runtime.store.db.prepare("SELECT messageId FROM cognition_sources WHERE ownerKind='note' AND ownerId=?");
-        json(200,runtime.store.cognition.notes({scope,personaId,domain:'notebook'}).map(n=>({...n,date:link.get(n.id,n.scope,n.personaId)?.date,
+        const domain=route==='/api/knowledge/notes'?'knowledge':'notebook';
+        json(200,runtime.store.cognition.notes({scope,personaId,domain}).map(n=>({...n,date:domain==='notebook'?link.get(n.id,n.scope,n.personaId)?.date:undefined,
           sources:[...new Set([n.sourceId,...refs.all(n.id).map(s=>s.messageId)].filter(id=>id!=null))]})));return;
       }
       if(route==='/api/notebook/dates'){
@@ -57,7 +58,7 @@ module.exports=function installNoteShelf(target){
   ]);
   const cu=fs.readFileSync(path.join(target,'ui/cognition-ui.js'),'utf8');
   patch('ui/cognition-ui.js',[
-    ["import {installPeopleDossier}", "import {renderNotesDesk,styleEditorDate} from './note-shelf.js';\nimport {installPeopleDossier}"],
+    ["import {installPeopleDossier}", "import {renderNotesDesk} from './note-shelf.js';\nimport {installPeopleDossier}"],
     ["getCatalog,showPage,openMap})","getCatalog,showPage,openMap,openDiary})"],
     [cu.split('\n').find(l=>l.includes("if(page==='notebook'){target.append(")).trim(),''],
     ["domain==='observation'?(note?'编辑观察':'记录观察'):note?", "domain==='notebook'?(note?'编辑手记':'手写笔记'):domain==='observation'?(note?'编辑观察':'记录观察'):note?"],
@@ -65,7 +66,6 @@ module.exports=function installNoteShelf(target){
     ["内容是资料，不改变权限。');}",`内容是资料，不改变权限。');
     if(domain==='notebook'){
       const kind=document.getElementById('edit-kind');
-      styleEditorDate(node,api,'scheduledAt',true);
       const toggle=()=>{for(const id of ['edit-scheduledAt','edit-state'])document.getElementById(id).closest('label').hidden=kind.value!=='upcoming';};
       kind.addEventListener('change',toggle);toggle();
     }

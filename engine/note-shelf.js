@@ -3,12 +3,12 @@ import {lunarDateButton,localDay} from './lunar-date.js';
 import {notebookControls,notebookLabels,notebookPlanFields,notebookPlanValues} from './notebook-controls.js';
 
 const shift=(date,n)=>new Date(Date.parse(date+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
-function names(c){
+export function shelfNames(c){
   const people=c.personas.map(p=>[p.id,personaLabel(p)]);
   const chats=c.contacts.items.map(x=>[x.scope,x.name+' · '+x.peer]);
   return {people,chats,person:id=>people.find(p=>p[0]===id)?.[1]||id||'人格未标注',chat:id=>c.contacts.items.find(x=>x.scope===id)?.name||id};
 }
-function picker(node,title,items,value,change){
+export function shelfFilter(node,title,items,value,change){
   const label=node('label'),select=node('select');select.setAttribute('aria-label',title);
   for(const [id,name] of [['','全部'],...items]){const o=node('option','',name);o.value=id;select.append(o);}
   select.value=value;select.onchange=()=>change(select.value);label.append(node('span','',title),select);return label;
@@ -33,11 +33,11 @@ async function history({api,viewText,node},id,sources){
 }
 export function renderNotesDesk(ctx){
   const {target,node,button,notes,getCatalog,noteEditor,scope,personaId,changeRange,reload,openDiary,api,viewText}=ctx;
-  const n=names(getCatalog());target.replaceChildren();
+  const n=shelfNames(getCatalog());target.replaceChildren();
   const h=node('header','ns-head');h.append(node('h1','','角色笔记'),button('手写笔记',()=>noteEditor(null,'notebook'),'primary'));
   const f=node('div','ns-tools');
   async function filter(chat,person){target.inert=true;try{if(!await changeRange(chat,person))renderNotesDesk(ctx);}finally{target.inert=false;}}
-  f.append(picker(node,'聊天',n.chats,scope,v=>filter(v,personaId)),picker(node,'人格',n.people,personaId,v=>filter(scope,v)),button('刷新',reload,'quiet'));
+  f.append(shelfFilter(node,'聊天',n.chats,scope,v=>filter(v,personaId)),shelfFilter(node,'人格',n.people,personaId,v=>filter(scope,v)),button('刷新',reload,'quiet'));
   target.append(h,f);
   function detail(note){
     viewText(note.title,'');const box=node('div','mo-detail'),bar=node('div','ns-actions');
@@ -69,7 +69,7 @@ export function installDiaryReader(ctx){
   const route=()=>date?'notebook?date='+encodeURIComponent(date):'notebook';
   async function goto(value){if(!value)return;const old=date;date=value;if(!await refresh()&&date===value)date=old;}
   function render(data){
-    const c=getCatalog(),n=names(c),authorized=c.contacts.items.filter(x=>x.policy.enabled).map(x=>[x.scope,x.name+' · '+x.peer]);
+    const c=getCatalog(),n=shelfNames(c),authorized=c.contacts.items.filter(x=>x.policy.enabled).map(x=>[x.scope,x.name+' · '+x.peer]);
     const matches=e=>(!scope||e.scope===scope)&&(!personaId||e.personaId===personaId);
     date||=data.entries.find(matches)?.date||localDay();
     target.replaceChildren();
@@ -78,7 +78,7 @@ export function installDiaryReader(ctx){
     dateField.append(node('span','','北京时间'),lunarDateButton({node,api,title:'选择日记日期',value:date,choose:goto,range:()=>({scope,personaId})}));
     const chatList=new Map(n.chats);for(const e of [...data.entries,...data.settings])if(!chatList.has(e.scope))chatList.set(e.scope,e.scope);
     if(scope&&!chatList.has(scope))chatList.set(scope,scope);
-    f.append(dateField,picker(node,'聊天',chatList,scope,v=>{scope=v;render(data);}),picker(node,'人格',n.people,personaId,v=>{personaId=v;render(data);}));target.append(f);
+    f.append(dateField,shelfFilter(node,'聊天',chatList,scope,v=>{scope=v;render(data);}),shelfFilter(node,'人格',n.people,personaId,v=>{personaId=v;render(data);}));target.append(f);
     const strip=node('div','ns-days');strip.setAttribute('aria-label','选择日记日期');
     for(const offset of [-2,-1,0,1,2]){
       const key=shift(date,offset),d=button(key.slice(5).replace('-','/'),()=>goto(key),'quiet');d.setAttribute('aria-label',key);d.setAttribute('aria-pressed',String(!offset));strip.append(d);
@@ -99,10 +99,9 @@ export function installDiaryReader(ctx){
     management.append(node('summary','','整理与计划'));
     const base=[{name:'scope',label:'聊天',type:'select',options:authorized,value:scope,required:true},{name:'personaId',label:'人格',type:'select',options:n.people,value:personaId,required:true}];
     const actions=node('div','ns-actions');
-    actions.append(button('从聊天生成日记（调用模型）',()=>{edit('从聊天生成日记',[...base,{name:'date',label:'北京时间日期',type:'date',value:date,required:true},{name:'force',label:'重新生成并保存新版本（可能覆盖手动正文）',type:'checkbox',value:false}],async v=>{
+    actions.append(button('从聊天生成日记（调用模型）',()=>{edit('从聊天生成日记',[...base,{name:'date',label:'北京时间日期',type:'date',diarySources:true,value:date,required:true},{name:'force',label:'重新生成并保存新版本（可能覆盖手动正文）',type:'checkbox',value:false}],async v=>{
       const r=await api('notebook/write',v);notice(r.message||({existing:'已复用现有日记',completed:'日记已保存',empty:'当天没有可用来源'}[r.status]||r.status));date=v.date;scope=v.scope;personaId=v.personaId;await refresh();
     },'使用所选人格当天的聊天来源。','生成日记');
-      styleEditorDate(node,api,'date',false);
     },'secondary'),
       button('新建日记计划',()=>edit('新建日记计划',[...base,...notebookPlanFields()],async v=>{if(data.settings.some(s=>s.scope===v.scope&&s.personaId===v.personaId))throw Error('计划已存在，请编辑已有计划');await api('notebook/settings',notebookPlanValues(v));await refresh();},'新计划默认关闭。'),'quiet'));
     management.append(actions);
@@ -113,13 +112,4 @@ export function installDiaryReader(ctx){
     target.append(management);
   }
   return {select,route,render};
-}
-
-export function styleEditorDate(node,api,name,optional){
-  const input=document.getElementById('edit-'+name);
-  if(!input)return;
-  input.hidden=true;
-  input.after(lunarDateButton({node,api,value:input.value,optional,title:'选择日期',choose:v=>{
-    input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}));
-  },range:()=>({scope:document.getElementById('edit-scope')?.value||'',personaId:document.getElementById('edit-personaId')?.value||''})}));
 }
