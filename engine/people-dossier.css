@@ -1,0 +1,39 @@
+#workspace #people {max-width:1100px;margin-inline:auto}
+#people :is(.pd-head,.pd-tools) {display:flex;align-items:center;gap:12px}
+#people .pd-head {justify-content:space-between}
+#people :is(h1,h2) {font-family:Georgia,SimSun,serif;font-weight:500;margin:0}
+#people h1 {font-size:clamp(26px,3vw,38px)}
+#people .pd-tools {align-items:end;flex-wrap:wrap;margin:12px 0 18px}
+#people .pd-search {width:clamp(160px,32%,380px);margin:0}
+#people .pd-tools label {display:grid;min-width:0;width:min(20%,200px);gap:4px;margin:0}
+#people .pd-tools label :is(select,.xy-select) {width:100%;margin:0;min-width:0}
+#people :is(small,.pd-section,.pd-empty,.pd-tools label>span:first-child) {color:var(--muted);font-size:13px}
+#people .pd-layout {display:grid;grid-template-columns:minmax(190px,.75fr) minmax(0,2fr);gap:24px;border-top:1px solid var(--line);padding:12px 0}
+#people .pd-index {display:block;min-width:0;max-height:64vh;overflow:auto}
+#people .pd-section {margin:10px 0 8px;font-size:14px;font-weight:500;line-height:1.5}
+#people :is(.pd-person,.pd-row) {width:100%;display:grid;text-align:left;gap:3px 8px;padding:10px 12px;color:var(--text);background:transparent;border:none}
+#people .pd-person {grid-template-columns:minmax(0,1fr) auto;border-radius:10px}
+#people .pd-person[aria-pressed=true] {background:var(--accent-soft);color:var(--accent)}
+#people .pd-person small {grid-column:1/-1}
+#people .pd-person :is(small,strong),#people .pd-row span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#people .pd-tally {color:var(--muted);font-size:12px}
+#people .pd-detail {min-width:0;border-left:1px solid var(--line);padding:6px 0 0 24px}
+#people .pd-detail h2 {font-size:25px;overflow-wrap:anywhere}
+#people .pd-row {border-radius:0;border-top:1px solid var(--line);padding:12px 4px}
+#people .pd-row:hover,#people .pd-person:hover {background:var(--accent-soft)}
+#people .pd-row strong {font-size:16px;overflow-wrap:anywhere}
+#people .pd-row span {font-size:14px;color:var(--muted)}
+#people .pd-back {display:none}
+#editor .pd-actions {margin-top:14px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:850px){
+  #people .pd-layout {display:block}
+  #people .pd-layout:not(.pd-open) .pd-detail,#people .pd-open .pd-index {display:none}
+  #people .pd-detail {border:0;padding:0}
+  #people .pd-back {display:inline-flex;margin-bottom:8px}
+  #people .pd-index {max-height:none}
+}
+@media(max-width:580px){
+  #people .pd-tools {gap:8px}
+  #people .pd-search {width:100%}
+  #people .pd-tools label {flex:1}
+}
