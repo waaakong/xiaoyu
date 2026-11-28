@@ -92,3 +92,38 @@ html{overflow-y:auto;background:#211a2b}
 /* Native overlay tracks keep the viewport width identical on short and long pages. */
 *{scrollbar-gutter:auto!important;scrollbar-width:thin!important;scrollbar-color:rgba(201,174,224,.78) transparent!important}
 @media (forced-colors:active){*{scrollbar-color:auto!important}}
+
+#desk .connection-layer {
+  position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;color:#ded4df;background:radial-gradient(ellipse at center,#211c28 0%,#131118 48%,#100f15 85%);
+  transition:opacity 180ms ease-out;isolation:isolate
+}
+#desk .station-host[data-phase="ready"] .connection-layer {opacity:0;visibility:hidden;pointer-events:none;transition:opacity 180ms ease-out,visibility 0s 180ms}
+#desk .connection-dial {position:relative;width:80px;aspect-ratio:1;display:grid;place-items:center}
+#desk .connection-dial::before,#desk .connection-dial::after {content:"";position:absolute;border-radius:50%}
+#desk .connection-dial::before {
+  inset:0;background:repeating-conic-gradient(from 0deg,#a295aa 0 1deg,transparent 1deg 9deg);
+  mask:radial-gradient(transparent 62%,#000 63% 70%,transparent 71%);
+  animation:station-dial-turn 32s linear infinite
+}
+#desk .connection-dial::after {inset:8px;border:1px solid #645a6c;box-shadow:inset 0 0 0 5px #18151d,inset 0 0 0 6px #443b4d}
+#desk .connection-moon {
+  width:30px;height:30px;border-radius:50%;transform:rotate(-24deg);
+  background:linear-gradient(140deg,#ad9ab4,#6c5b79);mask:radial-gradient(circle at 70% 34%,transparent 0 48%,#000 50%);
+  transition:filter 200ms
+}
+#desk [data-phase="loading"] .connection-moon {filter:brightness(1.5)}
+#desk [data-phase="error"] .connection-dial::before,#desk [data-phase="ready"] .connection-dial::before {animation-play-state:paused}
+#desk .connection-message {margin:0;font-size:14px;letter-spacing:.07em;color:#e1d7e3;text-align:center}
+#desk .connection-retry {border:1px solid #75627d;border-radius:999px;background:#302635;color:#ecdeed;min-height:36px;padding:6px 19px}
+#desk .connection-retry[hidden] {display:none}
+#desk .connection-retry {position:absolute;top:calc(50% + 72px)}
+#desk .station-host:not([data-phase="ready"]) iframe {visibility:hidden}
+#desk .connection-retry:focus-visible {outline:2px solid #d6bfdc;outline-offset:3px}
+@keyframes station-dial-turn {to{transform:rotate(360deg)}}
+#desk .connection-still .connection-dial::before {animation:none}
+#desk .connection-still .connection-layer,#desk .connection-still .connection-moon,#desk .connection-still[data-phase="ready"] .connection-layer {transition:none}
+@media (prefers-reduced-motion:reduce){
+  #desk .connection-dial::before {animation:none}
+  #desk .connection-layer,#desk .station-host[data-phase="ready"] .connection-layer,#desk .connection-moon {transition:none}
+}

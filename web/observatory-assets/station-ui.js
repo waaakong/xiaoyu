@@ -1,5 +1,5 @@
 const personaIds=['default','campus'];
-const stationUI={frame:null,origin:'',busy:false,assetReady:false,pendingSticker:null};
+const stationUI={frame:null,origin:'',busy:false,assetReady:false,pendingSticker:null,shell:false,content:false,timer:null};
 function locateAlbumSticker(id){
   stationUI.pendingSticker=id;
   dismissGallery();
@@ -12,21 +12,50 @@ function deliverAlbumSelection(){
   stationUI.pendingSticker=null;
 }
 function deskButton(text,action,cls){const button=el('button',text,cls);button.type='button';button.onclick=action;return button}
+function connectionState(phase,message){
+ const host=document.querySelector('.station-host');
+ host.dataset.phase=phase;
+ host.querySelector('.connection-message').textContent=message;
+ host.querySelector('.connection-retry').hidden=phase!=='error';
+ host.querySelector('.connection-layer').inert=phase==='ready';
+ if(stationUI.frame)stationUI.frame.inert=phase!=='ready';
+ if(phase==='ready'||phase==='error')clearTimeout(stationUI.timer);
+}
+function awaitWorkbench(){
+ clearTimeout(stationUI.timer);
+ stationUI.shell=stationUI.content=false;
+ connectionState('loading','正在载入工作区');
+ stationUI.timer=setTimeout(()=>connectionState('error','工作区响应较慢，请重试加载'),25000);
+}
 async function connectWorkbench(){
  const host=document.querySelector('.station-host');if(!host||stationUI.busy)return;
  stationUI.busy=true;
+ clearTimeout(stationUI.timer);
+ stationUI.frame?.remove();stationUI.frame=null;stationUI.assetReady=false;
+ connectionState('connecting','正在连接本地工作台');
  try{
    const address=new URL(await window.observatory.open());
    stationUI.origin=address.origin;
    const frame=document.createElement('iframe');frame.title='本地服务工作区';
-   stationUI.assetReady=false;frame.src=address.href;stationUI.frame=frame;host.replaceChildren(frame);
- }catch{host.replaceChildren(el('p','本地工作台服务未能启动。'),deskButton('重试连接',connectWorkbench,'desk-action'))}
+   frame.src=address.href;stationUI.frame=frame;awaitWorkbench();host.prepend(frame);
+ }catch{connectionState('error','未能连接本地工作台')}
  finally{stationUI.busy=false}
 }
 window.addEventListener('message',async event=>{
   if(event.origin!==stationUI.origin||event.source!==stationUI.frame?.contentWindow)return;
   const m=event.data;
-  if(m?.type==='asset-desk-ready'){
+  if(m?.type==='station-boot'){
+    if(m.phase==='start'){stationUI.assetReady=false;awaitWorkbench();}
+    else if(m.phase==='failed'){connectionState('error',m.stage==='加载界面模块'?'工作区界面未能载入':'未能完成'+bootStage(m.stage));}
+    else if(m.phase==='stage'){connectionState('loading',bootStage(m.stage));}
+    else if(m.phase==='shell'||m.phase==='content'){
+      stationUI[m.phase]=true;
+      if(stationUI.shell&&stationUI.content)connectionState('ready','工作台已就绪');
+    }
+  }else if(m?.type==='connection-motion'&&typeof m.reduced==='boolean'){
+    document.querySelector('.station-host').classList.toggle('connection-still',m.reduced);
+    localStorage.setItem('station-connection-reduced',String(m.reduced));
+  }else if(m?.type==='asset-desk-ready'){
     stationUI.assetReady=true;deliverAlbumSelection();
   }else if(m?.type==='open-desktop-album'){
     if(!stickerCatalog.some(s=>s.id===m.id))return;
@@ -45,16 +74,24 @@ window.addEventListener('message',async event=>{
   }
   else if(m?.type==='request-quit')window.observatory.quit();
   else if(m?.type==='error'){
-    document.querySelector('.station-host').replaceChildren(el('p',m.message),deskButton('重新连接',connectWorkbench));
+    connectionState('error','工作区初始化失败');
   }
 });
+function bootStage(stage){
+ return ['读取本机设置','加载联系人与模型目录','读取连接状态'].includes(stage)?stage:'加载工作区';
+}
 function renderWorkbench(){
   const desk=document.getElementById('desk');
   if(desk.firstChild)return;
   desk.setAttribute('aria-label','观测工作台');
   const body=el('div',null,'desk-body');
   const host=el('section',null,'station-host');
-  host.append(el('p','正在连接本地工作台…'));
+  host.classList.toggle('connection-still',localStorage.getItem('station-connection-reduced')==='true');
+  const layer=el('div',null,'connection-layer'),dial=el('div',null,'connection-dial');
+  dial.setAttribute('aria-hidden','true');dial.append(el('i',null,'connection-moon'));
+  const message=el('p',null,'connection-message');message.setAttribute('role','status');
+  const retry=deskButton('重新连接',connectWorkbench,'connection-retry');retry.hidden=true;
+  layer.append(dial,message,retry);host.append(layer);
   body.append(host);desk.append(body);
   connectWorkbench();
 }

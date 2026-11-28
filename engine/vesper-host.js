@@ -225,12 +225,12 @@
     buildDesk(document.querySelector('#primaryNavigation'));
     // shell-ui retains the platform selector for cross-platform links.
     document.body.classList.add('vesper-ready');
+    report('station-boot',{phase:'shell'});
     return true;
   }
   const observer = new MutationObserver(() => {
     if (document.documentElement.classList.contains('app-boot-failed')) {
       observer.disconnect();
-      report('error', {message:'工作台初始化失败。'});
     } else if (fitShell()) observer.disconnect();
   });
   observer.observe(document.documentElement, {subtree:true, childList:true, attributeFilter:['class']});

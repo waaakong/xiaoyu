@@ -192,3 +192,4 @@ body #workspace .watch-status .status-chip {justify-content:flex-start;min-width
 /* Native overlay tracks keep the viewport width identical on short and long pages. */
 *{scrollbar-gutter:auto!important;scrollbar-width:thin!important;scrollbar-color:rgba(201,174,224,.78) transparent!important}
 @media (forced-colors:active){*{scrollbar-color:auto!important}}
+.station-embedded .boot-splash {display:none!important}

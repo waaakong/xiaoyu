@@ -37,6 +37,7 @@ export async function installAppearance({api,notice}) {
     style.setProperty('--glass-blur',p.blur+'px');
     document.body.classList.toggle('low-effects',p.lowEffects);
     document.body.classList.toggle('reduced-motion',p.reduceMotion||p.lowEffects||system.matches);
+    parent.postMessage({type:'connection-motion',reduced:p.reduceMotion||p.lowEffects},'vesper://app');
   }
   window.xyMotionDisabled=()=>document.body.classList.contains('reduced-motion');
   function values() {
