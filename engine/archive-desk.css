@@ -1,0 +1,54 @@
+#workspaceScroll #archive {max-width:1050px;margin-inline:auto}
+#archive .ad-heading,#archive .ad-toolbar,#archive .ad-row,.ad-impact,.ad-decisions,#archive .ad-job {display:flex;align-items:center;justify-content:space-between;gap:10px}
+#archive h1,#archive h2 {font-family:Georgia,"Songti SC",SimSun,serif;font-weight:500;margin:0}
+#archive h1 {font-size:clamp(24px,3vw,34px);line-height:1.3}
+#archive h2 {font-size:19px}
+#archive .ad-heading {padding-bottom:12px}
+#archive .ad-toolbar {border-block:1px solid var(--line);padding:8px 0;flex-wrap:wrap}
+#archive .ad-tabs,#archive .ad-filters,#archive .ad-controls,#archive .ad-pager {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#archive .ad-tabs button {min-height:32px;padding:3px 10px}
+#archive .ad-tabs [aria-pressed=true] {background:var(--accent-soft);color:var(--accent);border-color:var(--line)}
+#archive .ad-filters label {display:flex;align-items:center;gap:5px;min-width:0;margin:0;font-size:12px;color:var(--muted)}
+#archive .ad-filters :is(.xy-select,select) {width:clamp(95px,18vw,165px);margin:0;min-width:0}
+#archive .ad-filters .xy-select-trigger {min-height:32px;padding:4px 8px}
+#archive .ad-row {width:100%;flex-direction:column;align-items:flex-start;gap:6px;padding:13px 8px;text-align:left;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);border-radius:0}
+#archive .ad-row:is(:hover,:focus-visible) {background:var(--control-fill)}
+#archive .ad-row strong {font-size:15px;overflow-wrap:anywhere}
+#archive .ad-meta,.ad-impact {display:flex;gap:5px 12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+#archive .ad-update,.ad-impact strong {color:var(--accent)}
+#archive .ad-empty {color:var(--muted);padding:18px 6px}
+#archive .ad-pager {justify-content:flex-end;padding:6px}
+#archive details summary,#editor .ad-sheet summary {width:fit-content;cursor:pointer;color:var(--text);font-size:13px;line-height:1.75}
+#archive .ad-tools {margin-top:14px;border-top:1px solid var(--line);padding:10px 0}
+#archive .ad-queue {margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 16px}
+#archive .ad-scan {font-size:14px;margin:6px 0}
+.ad-muted,#archive .ad-job small {font-size:12px;line-height:1.6;color:var(--muted)}
+#archive .ad-maint {border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+#archive .ad-job {padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#archive .ad-job small {display:block}
+#editor[open]:has(.ad-sheet) {box-sizing:border-box;width:min(730px,calc(100vw - 24px));max-height:calc(100dvh - 20px);padding:0;overflow:hidden;border-radius:20px;border:1px solid var(--line);background:linear-gradient(145deg,var(--accent-soft),transparent 48%),rgba(var(--glass-rgb),.96);backdrop-filter:blur(var(--glass-blur))}
+#editor:has(.ad-sheet) #editorForm {display:flex;flex-direction:column;max-height:calc(100dvh - 24px);min-height:0}
+#editor:has(.ad-sheet) .dialog-heading {flex:none;align-items:center;margin:0;padding:12px 20px 6px}
+#editor:has(.ad-sheet) #editorTitle {margin:0;font:500 23px/1.4 Georgia,SimSun,serif}
+#editor:has(.ad-sheet) #editorFields {display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0}
+#editor:has(.ad-sheet) .save-bar {display:none}
+#editor .ad-sheet {display:flex;flex-direction:column;min-height:0;overflow-wrap:anywhere;padding:0 20px 8px}
+#editor .ad-impact {justify-content:flex-start;flex:none;padding:3px 0 10px}
+#editor .ad-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:4px}
+#editor .ad-compare {display:grid;gap:8px}
+#editor .ad-compare.paired {grid-template-columns:repeat(2,minmax(0,1fr))}
+#editor .ad-compare section {min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--control-fill)}
+#editor .ad-compare .ad-candidate {background:var(--accent-soft)}
+#editor .ad-sheet h3 {margin:4px 0;font:600 14px/1.6 system-ui,sans-serif;color:var(--text)}
+#editor .ad-sheet section p,#editor .ad-sheet blockquote p {margin:4px 0;line-height:1.65;white-space:pre-wrap}
+#editor .ad-sheet small {font-size:12px;color:var(--muted)}
+#editor .ad-sheet .ad-evidence-title {margin-top:14px}
+#editor .ad-sheet blockquote {margin:7px 0;padding:1px 12px;border-left:2px solid var(--line)}
+#editor .ad-sheet details {padding:5px 0;border-top:1px solid var(--line)}
+#editor .ad-versions section {margin:8px 0}
+#editor .ad-decisions {justify-content:flex-end;flex:none;flex-wrap:wrap;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
+#editor .ad-decisions:has(>span:only-child:empty) {display:none}
+#editor .ad-decisions span {margin-right:auto;flex:1 1 150px}
+#editor .ad-decisions .primary {background:var(--accent);color:var(--control-selected-ink);border-color:transparent}
+body.low-effects #editor:has(.ad-sheet) {background:var(--surface);backdrop-filter:none}
+@media(max-width:560px){#editor .ad-compare.paired {grid-template-columns:1fr}#editor .ad-sheet {padding-inline:14px}}

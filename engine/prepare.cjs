@@ -176,6 +176,7 @@ require('./install-note-shelf.cjs')(target);
 require('./install-knowledge-shelf.cjs')({target,rewrite});
 require('./install-continuity-desk.cjs')({target,rewrite});
 require('./install-learning-inbox.cjs')({target,rewrite});
+require('./install-archive-desk.cjs')({target,rewrite});
 require('./install-recall-desk.cjs')({target,rewrite});
 rewrite('ui/theme.js',"let completed=false,failed=false,stage=", "const boot=(phase,stage)=>parent.postMessage({type:'station-boot',phase,stage},'vesper://app');boot('start');let completed=false,failed=false,stage=");
 rewrite('ui/theme.js','if(!busy())return;failed=true;', "if(!busy())return;boot('failed',stage);failed=true;");
