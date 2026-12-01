@@ -127,6 +127,7 @@ const timer=setInterval(async()=>{
     'var root=OpenChat(exe,name);var handle=WindowHandle(exe);var input=EmptyInput(root,name);',
     'var root=Window(exe);var handle=WindowHandle(exe);if(!IsChat(root,name)||!Activate(handle))throw new Exception("FOREGROUND_TARGET_CHANGED");var input=EmptyInput(root,name);');
   copy(path.join(__dirname,'wechat-setup.js'),path.join(target,'ui/wechat-setup.js'));
+  fs.appendFileSync(path.join(target,'ui/vesper-station.css'),fs.readFileSync(path.join(__dirname,'wechat-setup.css')));
   rewrite(gui,"if(route==='/api/wechat/detect')", "if(route==='/api/wechat/window-check'){json(200,await hostRuntime.wechat.checkWindow());return;}\n        else if(route==='/api/wechat/detect')");
   rewrite(gui, "else if(route==='/api/wechat/window-check')", "else if(route==='/api/wechat/window-send'){json(200,await hostRuntime.wechat.sendWindowText(body));return;}\n        else if(route==='/api/wechat/window-check')");
   rewrite('src/wechat-runtime.js','  async detect(){',`  async checkWindow(){
