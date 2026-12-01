@@ -4,7 +4,7 @@ const styles={subtle:'细腻表达',explicit:'明显表达',off:'只记录，不
 const editions={default:'原版',campus:'校园版'};
 const stickers={'平静':'13','平静偏愉':'13','开心':'01','兴奋':'14','低落':'32','沮丧':'32','委屈':'03','累了':'08','担心':'40','烦躁':'02','有点恼火':'02','恼火':'75'};
 const axes={calm:'平静',interest:'兴趣',worry:'担忧',low:'低落',energy:'精力',anger:'脾气',hurt:'委屈'};
-const services={xiaoyu:'观测台运行时',codex:'Codex',dsh:'DSH',wechat:'微信',plugins:'AstrBot 插件'};
+const services={xiaoyu:'观测台运行时',codex:'Codex',dsh:'DSH',wechat:'微信'};
 const kinds={recovered:'连接恢复',disconnected:'连接中断',failed:'任务未完成','process-started':'程序启动','process-stopped':'程序退出'};
 const zone='Asia/Shanghai';
 const day=new Intl.DateTimeFormat('zh-CN',{timeZone:zone,year:'numeric',month:'long',day:'numeric'});
@@ -145,7 +145,7 @@ export function installCompanion({api,node,button,edit,notice,showPage,getCatalo
       const row=node('div','mood-service');
       row.append(node('strong','',name),node('span','',s?.connected?'已连接':'未连接'),node('span','',s?.busy?'正在处理任务':'无已报告任务'));
       const extra=[id==='xiaoyu' && s?.source==='小鱼运行时'?'本机运行时':s?.source];
-      if(id!=='plugins')extra.push(typeof proc==='boolean'?(proc?'进程运行中':'未检测到进程'):'进程采样未知或已过期');
+      extra.push(typeof proc==='boolean'?(proc?'进程运行中':'未检测到进程'):'进程采样未知或已过期');
       row.append(node('small','',extra.filter(Boolean).join(' · ')));overview.append(row);
     }
     const m=sense.computer,pc=panel('本机电脑'),size=n=>Number.isFinite(n)?(n/1024**3).toFixed(1)+' GB':'未知';

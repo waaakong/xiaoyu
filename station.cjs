@@ -1,4 +1,4 @@
-const {app,BrowserWindow,ipcMain,shell}=require('electron');
+const {app,ipcMain,shell}=require('electron');
 const {spawn}=require('node:child_process');
 const fs=require('node:fs/promises');
 const path=require('node:path');
@@ -10,7 +10,7 @@ async function startEngine(){
  const node=app.isPackaged?path.join(process.resourcesPath,'runtime','node.exe'):'node';
  await fs.mkdir(workspace,{recursive:true});
  const marker=path.join(workspace,'.vesper-build');
- const build=app.getVersion()+'-wechat-desk-1';
+ const build=app.getVersion()+'-engine-desk-1';
  if((await fs.readFile(marker,'utf8').catch(()=>''))!==build||!app.isPackaged){
    for(const name of await fs.readdir(source)){
      if(name==='persona.md' && await fs.stat(path.join(workspace,name)).catch(()=>null))continue;
@@ -41,38 +41,14 @@ async function api(route,body,timeout=15000){
  const res=await fetch(new URL('/api/'+route,service.origin),{method:body?'POST':'GET',headers:{'X-Session-Token':service.hash.slice(1),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(timeout)});
  const data=await res.json();if(!res.ok)throw Error(data.error||'请求失败');return data;
 }
-const panels=new Map();
-function openLocalPanel(parent,kind,port){
- const origin='http://127.0.0.1:'+port;
- const existing=panels.get(kind);
- if(existing && existing.origin===origin){existing.window.show();existing.window.focus();return existing.ready}
- if(existing)existing.window.destroy();
- const panel=new BrowserWindow({parent,width:1120,height:780,show:false,title:'月蚀观测台 · '+kind,
-   webPreferences:{partition:'persist:vesper-panels',sandbox:true,contextIsolation:true,nodeIntegration:false}});
- panel.removeMenu();
- panel.webContents.setWindowOpenHandler(()=>({action:'deny'}));
- panel.webContents.session.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));
- const restrict=(event,url)=>{if(new URL(url).origin!==origin)event.preventDefault()};
- panel.webContents.on('will-navigate',restrict);
- panel.webContents.on('will-redirect',restrict);
- const record={window:panel,origin};
- panels.set(kind,record);
- panel.once('closed',()=>{if(panels.get(kind)===record)panels.delete(kind)});
- record.ready=panel.loadURL(origin+'/').then(()=>panel.show()).catch(()=>{
-   if(!panel.isDestroyed())panel.destroy();
-   throw Error('管理面板尚未就绪，请先启动对应服务。');
- });
- return record.ready;
-}
 function bindStation(window){
  const introVoice=require('./intro-voice.cjs').createIntroVoice(path.join(app.getPath('userData'),'intro-voice'),body=>api('voice/preview',body,240000));
  ipcMain.handle('vesper:service',async(event,action,data)=>{
    if(event.sender!==window.webContents||event.senderFrame!==window.webContents.mainFrame||event.senderFrame.url!=='vesper://app/index.html')throw Error('窗口来源无效');
    if(['introVoiceState','readIntroVoice','generateIntroVoice'].includes(action))return introVoice(action,data);
    if(action==='panel'){
-     const downloads={edge:'https://www.microsoft.com/edge/download',webview2:'https://developer.microsoft.com/microsoft-edge/webview2/',dotnet:'https://dotnet.microsoft.com/download/dotnet-framework',python:'https://www.python.org/downloads/',astrbot:'https://docs.astrbot.app/',wechat:'https://pc.weixin.qq.com/',codex:'https://openai.com/codex/',voice:'https://github.com/RVC-Boss/GPT-SoVITS',speech:'https://github.com/QwenAudio/SenseVoice'};
+     const downloads={edge:'https://www.microsoft.com/edge/download',webview2:'https://developer.microsoft.com/microsoft-edge/webview2/',dotnet:'https://dotnet.microsoft.com/download/dotnet-framework',python:'https://www.python.org/downloads/',wechat:'https://pc.weixin.qq.com/',codex:'https://openai.com/codex/',voice:'https://github.com/RVC-Boss/GPT-SoVITS',speech:'https://github.com/QwenAudio/SenseVoice'};
      if(data.kind==='dependency'&&Object.hasOwn(downloads,data.key))return shell.openExternal(downloads[data.key]);
-     if(data.kind==='plugin')return openLocalPanel(window,'AstrBot',6185);
      throw Error('不支持的管理入口');
    }
    if(action==='quit'){app.quit();return}

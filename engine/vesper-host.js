@@ -16,7 +16,6 @@
       notice.textContent = error.message;
       notice.hidden = false;
     }),
-    openPluginDashboard: () => openPanel('plugin'),
     openServiceDashboard: key => openPanel('service', key)
   };
   window.addEventListener('message', event => {

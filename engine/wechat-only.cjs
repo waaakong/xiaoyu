@@ -80,9 +80,6 @@ module.exports = function buildWechatEdition({target, rewrite, copy, source}) {
   rewrite('src/capability-registry.js',"'核验QQ账号',",'');
   rewrite('src/self-accounts.js',"accountPlatforms=['qq','wechat'","accountPlatforms=['wechat'");
   replaceSection('src/self-accounts.js','  const q=root.accountId;', '  const wx=', '');
-  replaceSection('scripts/prepare-astrbot.py','config["platform"] =', 'config.save_config()', 'config["platform"] = []\n');
-  rewrite('src/astrbot-host.js','config.platform??=[];',
-    "config.platform=(config.platform??[]).filter(p=>!(p.id==='xiaoyu_plugins'&&p.type==='aiocqhttp'));");
   const capabilities='src/capability-registry.js';
   const qzoneDefinition=fs.readFileSync(path.join(target,capabilities),'utf8').split('\n').find(line=>line.trimStart().startsWith("['qzone',"));
   rewrite(capabilities,qzoneDefinition,'');

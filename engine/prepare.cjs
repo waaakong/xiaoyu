@@ -9,10 +9,10 @@ function rewrite(file,before,after){
  if(!text.includes(before))throw new Error('小鱼源码接口已变更：'+file);
  fs.writeFileSync(p,text.replace(before,after));
 }
-for(const dir of ['src','ui','integrations/astrbot','integrations/dsh','integrations/qzone'])copy(path.join(source,dir),path.join(target,dir));
+for(const dir of ['src','ui','integrations/dsh','integrations/qzone'])copy(path.join(source,dir),path.join(target,dir));
 copy(path.join(__dirname,'chat-video-extract.py'),path.join(target,'scripts/chat-video-extract.py'));
 copy(path.join(source,'integrations/wechat/moments-ui.ps1'),path.join(target,'integrations/wechat/moments-ui.ps1'));
-for(const name of ['memory-embedding-worker.py','prepare-astrbot.py','run-astrbot.py','voice-silk.py','prepare-memory-semantic.py'])copy(path.join(source,'scripts',name),path.join(target,'scripts',name));
+for(const name of ['memory-embedding-worker.py','voice-silk.py','prepare-memory-semantic.py'])copy(path.join(source,'scripts',name),path.join(target,'scripts',name));
 copy(path.join(source,'package.json'),path.join(target,'package.json'));
 copy(path.join(source,'release-notes.json'),path.join(target,'release-notes.json'));
 fs.cpSync(path.join(source,'build/backend/vendor-modules'),path.join(target,'vendor-modules'),{recursive:true});
@@ -150,14 +150,6 @@ fs.writeFileSync(fixedMemoryFile,fs.readFileSync(path.join(__dirname,'fixed-pref
 rewrite('src/persona-refresh.js','本机绑定的WaaaKong','本机已绑定本人');
 rewrite('src/persona-social.js','与WaaaKong竞争关系','与已绑定本人竞争关系');
 
-// Node 24.14 on Windows crashes in recursive cpSync for non-ASCII paths.
-rewrite('src/astrbot-host.js',
-  "fs.cpSync(path.join(project,'integrations','astrbot','xiaoyu_bridge_context'),path.join(this.directory,'data','plugins','xiaoyu_bridge_context'),{recursive:true});",
-  `const source=path.join(project,'integrations','astrbot','xiaoyu_bridge_context');
-    const destination=path.join(this.directory,'data','plugins','xiaoyu_bridge_context');
-    fs.mkdirSync(destination,{recursive:true});
-    for(const name of ['main.py','metadata.yaml'])fs.copyFileSync(path.join(source,name),path.join(destination,name));`);
-
 require('./wechat-only.cjs')({target,rewrite,copy,source});
 require('./install-asset-desk.cjs')(target);
 
@@ -177,6 +169,9 @@ require('./install-knowledge-shelf.cjs')({target,rewrite});
 require('./install-continuity-desk.cjs')({target,rewrite});
 require('./install-learning-inbox.cjs')({target,rewrite});
 require('./install-archive-desk.cjs')({target,rewrite});
+copy(path.join(__dirname,'engine-desk.js'),path.join(target,'ui/engine-dashboard.js'));
+fs.appendFileSync(path.join(target,'ui/vesper-station.css'),fs.readFileSync(path.join(__dirname,'engine-desk.css')));
+require('./remove-chat-plugins.cjs')(target);
 require('./install-recall-desk.cjs')({target,rewrite});
 rewrite('ui/theme.js',"let completed=false,failed=false,stage=", "const boot=(phase,stage)=>parent.postMessage({type:'station-boot',phase,stage},'vesper://app');boot('start');let completed=false,failed=false,stage=");
 rewrite('ui/theme.js','if(!busy())return;failed=true;', "if(!busy())return;boot('failed',stage);failed=true;");

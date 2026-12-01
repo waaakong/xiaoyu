@@ -1,0 +1,47 @@
+#engines .ed-bar,.ed-engine,.ed-name,.ed-controls,.ed-tabs {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#engines .ed-bar {margin:0 0 12px}
+.ed-bar > h1,.ed-bar > h2 {flex:1;margin:0}
+.ed-title h1,.ed-engine h2,.ed-pane h2 {font-family:Georgia,"Songti SC",SimSun,serif;font-weight:500;letter-spacing:.045em}
+.ed-title h1 {font-size:25px}
+.ed-title .actions {margin:0}
+.ed-engines {border:1px solid #514453;border-radius:17px;padding:0 17px;background:linear-gradient(115deg,#211c27,#15131b 72%)}
+.ed-engine {padding:13px 0;flex-wrap:nowrap}
+.ed-engine + .ed-engine,.ed-alerts {border-top:1px solid #39313e}
+.ed-engine h2 {margin:0;font-size:20px}
+.ed-copy {flex:1;min-width:0}
+.ed-mark {border:1px solid #5a495d;border-radius:50%;display:grid;place-items:center;width:34px;height:34px;color:#dbc0d8;font:23px Georgia,serif}
+.ed-default,.ed-status,.ed-note {font-size:12px;line-height:1.55;color:#bdb1c3}
+.ed-status[data-online=true] {color:#a9d1c0}
+.ed-default {font-size:11px;color:#e0c7df;background:#3a2e40;border-radius:5px;padding:1px 6px}
+.ed-note {margin:4px 0;overflow-wrap:anywhere}
+.ed-primary,#editor:has(.ed-thresholds) #editorSave {background:#d6bfd5;border-color:transparent;color:#251d28}
+.ed-tools {padding:0 0 9px 44px}
+.ed-tools summary {cursor:pointer;color:#cfbdd2;font-size:12px;width:fit-content}
+.ed-tools[open] summary {margin-bottom:10px}
+.ed-tools .ed-controls {margin:9px 0}
+.ed-capabilities {display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px}
+.ed-capabilities dt {color:#bdb1c3}
+.ed-capabilities dd {margin:0}
+.ed-bar button,.ed-tabs button {font-size:12px}
+.ed-tabs {margin:16px 0 0;gap:4px;border-bottom:1px solid #39313e}
+.ed-tabs button {border-radius:8px 8px 0 0}
+.ed-tabs [aria-pressed=true] {color:#e7d3e8;background:#302635;box-shadow:inset 0 -2px #bca2bd}
+.ed-pane {padding:14px 0}
+.ed-pane[hidden] {display:none!important}
+.ed-pane h2 {font-size:18px}
+.ed-pane h3 {font-size:13px;margin:0 0 8px}
+.ed-readings {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ed-quota-card,.ed-group {padding:13px 15px;border:1px solid #3c3442;border-radius:13px;background:#19161e}
+.ed-reading {display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:12px;margin:8px 0;font-variant-numeric:tabular-nums}
+.ed-reading progress,.ed-reading small {grid-column:1/-1;width:100%;color:#b8acbf;accent-color:#c4a7c4}
+.ed-reading progress {height:5px}
+.ed-alerts {margin-top:14px;padding-top:12px}
+.ed-group {margin-bottom:10px}
+#editor:has(.ed-thresholds) {width:min(490px,calc(100% - 24px));padding:0;overflow:hidden;border-radius:22px;background:linear-gradient(135deg,#302835f5,#19161ff5);backdrop-filter:blur(18px)}
+#editorForm:has(.ed-thresholds) {display:flex;flex-direction:column;max-height:calc(100vh - 36px);padding:0;gap:0}
+#editorForm:has(.ed-thresholds) :is(.save-bar,.dialog-heading) {flex:none;padding:15px 20px;margin:0}
+#editorFields:has(.ed-thresholds) {min-height:0;overflow:auto;padding:0 20px 16px}
+.ed-thresholds {display:grid;grid-template-columns:minmax(88px,1.3fr) repeat(2,minmax(0,1fr));align-items:center;gap:8px 12px;font-size:13px}
+.ed-thresholds label {margin:0!important}
+.ed-thresholds small {color:#bdb1c3}
+@media(max-width:560px){.ed-readings{grid-template-columns:1fr}.ed-engine{gap:8px}.ed-name{gap:5px}.ed-controls{gap:5px}.ed-mark{width:26px;height:26px}.ed-tools{padding-left:34px}}
