@@ -1,0 +1,43 @@
+.vs-heading,.vs-role,.vs-actions,.vs-state,.vs-submit,.vs-nav,.vs-foot {display:flex;align-items:center;gap:10px}
+.vs-heading {justify-content:space-between;margin-bottom:12px}
+.vs-heading h1,.vs-heading h2 {margin:0;font:500 24px/1.4 Georgia,"Songti SC",SimSun,serif;letter-spacing:.04em}
+.vs-role {padding:12px 16px;border:1px solid #514554;border-radius:16px;background:linear-gradient(110deg,#2a222e,#18151e 72%)}
+.vs-portrait {width:59px;height:70px;object-fit:cover;object-position:50% 24%;border-radius:10px}
+.vs-role-copy {flex:1;min-width:0}
+#voice .vs-role-copy label {display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.vs-role-copy p,.vs-role-copy small {margin:4px 0 0;overflow-wrap:anywhere}
+.vs-role-copy select,.vs-role-copy .xy-select {max-width:100%;width:auto}
+.vs-state,.vs-actions,.vs-submit {flex-wrap:wrap}
+.vs-state {margin:8px 0;color:#c7bace;font-size:12px}
+.vs-state button {margin-left:auto}
+.vs-nav {border-bottom:1px solid #423746;gap:4px}
+.vs-nav button[aria-pressed=true] {color:#e8d5e8;background:#302735;box-shadow:inset 0 -2px #bd9ebc}
+.vs-pane {padding:12px 0;min-width:0}
+.vs-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#voice label:not(.check-setting) {display:grid;gap:4px;margin-bottom:8px;min-width:0;font-size:12px}
+#voice label :is(input:not([type=checkbox]),textarea,select,.xy-select) {min-width:0;max-width:100%}
+#voice .check-setting {display:flex;align-items:center;gap:7px;margin:6px 0}
+#voice .check-setting input {flex:none;width:16px;height:16px;margin:0}
+.vs-pane textarea {width:100%;resize:vertical}
+.vs-pane details,.vs-sheet-body details {margin:10px 0}
+#voice summary {cursor:pointer;font-size:12px;color:#cdbbd0}
+.vs-actions small,.vs-sheet-body p,.vs-role small,.vs-pane p,.vs-pane dd {font-size:12px;line-height:1.55}
+.vs-submit {border-top:1px solid #39303e;margin-top:10px;padding-top:7px}
+.vs-submit label {flex:1;min-width:170px;font-size:12px}
+#voice .vs-primary {background:#d8c2d7;border-color:transparent;color:#231c27}
+#voice button:disabled {opacity:.5}
+#voice [hidden] {display:none!important}
+.vs-quote,.vs-pane dl {background:#1d1822;border:1px solid #413745;border-radius:12px;padding:12px;white-space:pre-wrap}
+.vs-pane dl {display:grid;grid-template-columns:auto 1fr;gap:8px 15px;font-size:12px}
+.vs-pane dd {margin:0}
+.vs-pane audio {width:100%;color-scheme:dark}
+.vs-pane audio::-webkit-media-controls-panel {background-color:#302a35}
+#vsSheet {width:min(490px,calc(100% - 24px));max-height:calc(100% - 24px);border:1px solid #645669;border-radius:22px;padding:0;color:var(--text);background:linear-gradient(140deg,#302735f5,#18151ef5);backdrop-filter:blur(18px);overflow:hidden}
+#vsForm {display:flex;flex-direction:column;max-height:calc(100vh - 30px);margin:0;padding:0}
+#vsForm .vs-heading,.vs-foot {padding:12px 18px;margin:0;flex:none}
+#vsForm .vs-heading h2 {font-size:20px}
+.vs-sheet-body {padding:0 18px;overflow:auto;min-height:0}
+.vs-foot {justify-content:flex-end;border-top:1px solid #413745}
+#vsUnbind {margin-right:auto}
+#voice p:empty {display:none}
+@media(max-width:520px){.vs-grid{grid-template-columns:1fr}.vs-role{padding:10px;gap:8px}.vs-portrait{width:40px;height:50px}.vs-state button{margin-left:0}}

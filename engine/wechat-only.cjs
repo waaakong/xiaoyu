@@ -18,7 +18,7 @@ module.exports = function buildWechatEdition({target, rewrite, copy, source}) {
           json(404,{error:'此工作台仅提供微信接入'});return;
         }
         const shared = /^\\/api\\/(?:vesper|connections|dependencies|wechat|engines|appearance|quit)(?:\\/|$)/.test(route) ||
-          route === '/api/personas/save' || route === '/api/voice/preview';
+          route === '/api/personas/save';
         if (!shared) runtime=(req.method==='GET'||route==='/api/connect')?hostRuntime.wechat.workspace():hostRuntime.wechat.context();
         `);
   rewrite(gui, "if(autoConnect)(runtime.services?.config().enabled?runtime.boot():runtime.connect()).catch(()=>{});",

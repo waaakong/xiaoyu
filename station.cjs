@@ -10,7 +10,7 @@ async function startEngine(){
  const node=app.isPackaged?path.join(process.resourcesPath,'runtime','node.exe'):'node';
  await fs.mkdir(workspace,{recursive:true});
  const marker=path.join(workspace,'.vesper-build');
- const build=app.getVersion()+'-model-directory-1';
+ const build=app.getVersion()+'-voice-studio-1';
  if((await fs.readFile(marker,'utf8').catch(()=>''))!==build||!app.isPackaged){
    for(const name of await fs.readdir(source)){
      if(name==='persona.md' && await fs.stat(path.join(workspace,name)).catch(()=>null))continue;
@@ -42,7 +42,7 @@ async function api(route,body,timeout=15000){
  const data=await res.json();if(!res.ok)throw Error(data.error||'请求失败');return data;
 }
 function bindStation(window){
- const introVoice=require('./intro-voice.cjs').createIntroVoice(path.join(app.getPath('userData'),'intro-voice'),body=>api('voice/preview',body,240000));
+ const introVoice=require('./intro-voice.cjs').createIntroVoice(path.join(app.getPath('userData'),'intro-voice'),body=>api('vesper/intro-voice',body,240000));
  ipcMain.handle('vesper:service',async(event,action,data)=>{
    if(event.sender!==window.webContents||event.senderFrame!==window.webContents.mainFrame||event.senderFrame.url!=='vesper://app/index.html')throw Error('窗口来源无效');
    if(['introVoiceState','readIntroVoice','generateIntroVoice'].includes(action))return introVoice(action,data);

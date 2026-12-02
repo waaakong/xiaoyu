@@ -1,0 +1,37 @@
+<div class="vs-heading"><h1>语音与音色</h1><button type="button" class="quiet" data-act="connection">配置 Breeze</button></div>
+<section class="vs-role" aria-label="当前配音角色">
+  <img class="vs-portrait" alt="" hidden>
+  <div class="vs-role-copy"><label>配音角色<select id="vsPersona"></select></label><p id="vsBinding"></p><small id="vsStyle"></small></div>
+  <button data-act="binding" class="secondary">编辑音色</button>
+</section>
+<div class="vs-state"><span id="vsProvider"></span><span id="vsTransport"></span><button id="vsGo" class="quiet"></button></div>
+<div class="vs-nav" role="group" aria-label="配音工作区"><button class="quiet" data-view="preview" aria-pressed="true">角色试听</button><button class="quiet" data-view="templates" aria-pressed="false">情绪模板</button></div>
+<section id="vsPreviewPane" class="vs-pane">
+  <div class="vs-grid"><label>情绪来源<select id="vsScope"></select></label><label>示例情绪<select id="vsMood"></select></label></div>
+  <label>试听台词<textarea id="vsText" rows="2" maxlength="180">你回来啦。今晚要一起看月亮吗？</textarea></label>
+  <div class="vs-actions"><button class="secondary" id="vsDirection">预览表演指令</button><small>免费 · 本机生成</small></div>
+  <p id="vsInstructions" class="vs-quote" hidden></p>
+  <div class="vs-submit"><label class="check-setting"><input id="vsConsent" type="checkbox">本次将台词与表演指令发送至 Breeze，并消耗额度</label><button id="vsGenerate" class="vs-primary">生成试听</button><button id="vsCancel" class="quiet" hidden>取消合成</button></div>
+  <p id="vsFeedback" role="status"></p><audio id="vsAudio" controls hidden></audio>
+  <details><summary>合成记录</summary><p id="vsDiagnostic"></p></details>
+</section>
+<section id="vsTemplatePane" class="vs-pane" hidden>
+  <div class="vs-grid"><label>表达模板<select id="vsTemplate"></select></label><label>查看情绪<select id="vsTone"></select></label></div>
+  <dl id="vsMapping"></dl>
+  <details id="vsAdvanced"><summary>高级编辑与导入导出</summary>
+  <label>模板 JSON<textarea id="vsJson" rows="8" spellcheck="false"></textarea></label>
+  <div class="vs-actions"><button id="vsSaveTemplate" class="secondary">校验并保存</button><button id="vsImport" class="quiet">导入 JSON</button><button id="vsExport" class="quiet">导出 JSON</button></div></details>
+</section>
+<dialog id="vsSheet" aria-labelledby="vsSheetTitle"><form id="vsForm">
+  <div class="vs-heading"><h2 id="vsSheetTitle"></h2><button type="button" class="quiet" id="vsClose">关闭</button></div>
+  <div class="vs-sheet-body">
+  <section id="vsConnectionFields"><label class="check-setting"><input type="checkbox" name="enabled">允许 Breeze 语音合成</label>
+  <label>API Key<input name="key" type="password" autocomplete="new-password" maxlength="512" placeholder="完整 API Key，留空保留已有密钥"></label><p id="vsKey"></p>
+  <div class="vs-grid"><label>朗读语言<select name="language"><option value="zh">中文</option><option value="en">英语</option></select></label><label>语音模型<select name="model"><option value="breeze-tts-2">Breeze TTS 2</option><option value="breeze-tts-2-multilingual">Breeze TTS 2 Multilingual</option></select></label>
+  <label>指导强度<input name="guidance" type="number" min="1" max="10" step="0.1" required></label><label>超时（秒）<input name="timeout" type="number" min="10" max="180" required></label></div>
+  <div class="vs-actions"><button type="button" class="secondary" id="vsProbe">检测并读取音色</button><button type="button" class="quiet" id="vsQuota">查询余额</button></div></section>
+  <section id="vsBindingFields"><label>音色<select id="vsVoice"></select></label><details id="vsManual"><summary>手动填写官网音色 ID</summary><label>音色 ID<input id="vsVoiceId" maxlength="128"></label></details>
+  <label>情绪模板<select id="vsBindingTemplate"></select></label><label>表达偏好（可选）<input id="vsPreference" maxlength="160" placeholder="例如：语速稍慢，句尾轻一些"></label></section>
+  <p id="vsSheetNote" role="status"></p></div>
+  <div class="vs-foot"><button type="button" class="quiet" id="vsUnbind" hidden>解除绑定</button><button type="submit" class="vs-primary" id="vsSave"></button></div>
+</form></dialog>
