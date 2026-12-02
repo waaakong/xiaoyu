@@ -1,0 +1,27 @@
+#models > .heading {margin-bottom:8px;padding-bottom:8px}
+#models .md-tools {display:flex;align-items:center;gap:8px;margin:8px 0 12px}
+.md-tools input {flex:1;min-width:100px}
+.md-tools button,.md-group-head button {white-space:nowrap}
+.md-groups {display:grid;gap:12px}
+.md-group {min-width:0;border:1px solid #48404d;border-radius:15px;overflow:hidden;background:linear-gradient(120deg,#201c27,#15131b 76%)}
+.md-group-head,.md-row,.md-model-title {display:flex;align-items:center;gap:10px}
+.md-group-head {padding:9px 14px;background:#ffffff03}
+.md-group-head h2 {margin:0;font:500 19px/1.3 Georgia,"Songti SC",SimSun,serif}
+.md-symbol {display:grid;place-items:center;color:#d2b7d3;border:1px solid #534658;border-radius:50%;width:27px;height:27px;font:18px Georgia,serif}
+.md-count,.md-connection,.md-id,.md-description,.md-feedback,.md-input {font-size:12px;line-height:1.5;color:#bdb1c3}
+.md-count {flex:1}
+.md-connection[data-online=true] {color:#b0d3c2}
+.md-group-head button {min-height:32px;padding:4px 10px}
+.md-rows {list-style:none;margin:0;padding:0 14px}
+.md-row {align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid #39313e}
+.md-model {min-width:0;overflow-wrap:anywhere}
+.md-model-title {flex-wrap:wrap;gap:4px 8px}
+.md-model-title strong {font-size:14px;font-weight:600}
+.md-default {background:#382c3d;color:#e2cce0;border-radius:5px;padding:0 5px;font-size:11px}
+.md-id {display:block;margin-top:2px;font-family:ui-monospace,Consolas,monospace}
+.md-description {margin:4px 0 0}
+.md-input {flex:none;max-width:40%;text-align:right;color:#d3c5d7}
+.md-feedback {padding:0 14px 12px;margin:0;overflow-wrap:anywhere}
+.md-no-match {padding:18px 14px;border:1px solid #443b49;border-radius:13px;color:#d4c7d8;overflow-wrap:anywhere}
+#models [hidden] {display:none!important}
+@media(max-width:520px){#models .md-tools{flex-wrap:wrap}.md-tools input{flex-basis:100%}.md-group-head{gap:6px;padding-inline:10px}.md-symbol{display:none}.md-row{flex-wrap:wrap}.md-input{max-width:100%}}

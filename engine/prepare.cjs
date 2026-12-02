@@ -172,6 +172,7 @@ require('./install-archive-desk.cjs')({target,rewrite});
 copy(path.join(__dirname,'engine-desk.js'),path.join(target,'ui/engine-dashboard.js'));
 fs.appendFileSync(path.join(target,'ui/vesper-station.css'),fs.readFileSync(path.join(__dirname,'engine-desk.css')));
 require('./remove-chat-plugins.cjs')(target);
+require('./install-model-directory.cjs')({target,rewrite});
 require('./install-recall-desk.cjs')({target,rewrite});
 rewrite('ui/theme.js',"let completed=false,failed=false,stage=", "const boot=(phase,stage)=>parent.postMessage({type:'station-boot',phase,stage},'vesper://app');boot('start');let completed=false,failed=false,stage=");
 rewrite('ui/theme.js','if(!busy())return;failed=true;', "if(!busy())return;boot('failed',stage);failed=true;");
