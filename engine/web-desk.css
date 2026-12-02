@@ -1,0 +1,50 @@
+#web .web-console, #web .web-activity {
+  min-width: 0;
+  border: 1px solid #463c4b;
+  border-radius: 19px;
+  color: #e8dfe9;
+}
+#web .web-console { background: linear-gradient(125deg, #221d29f5, #141218f7 68%); }
+#web .web-head, #web .web-controls, #web .web-help, #web .web-row { display: flex; align-items: center; gap: 12px; }
+#web .web-head { padding: 18px 22px; border-bottom: 1px solid #413746; }
+#web .web-head > div { flex: 1; min-width: 0; }
+#web .web-head h2, #web .web-activity h2 { margin: 0; font: 500 20px/1.4 Georgia, "Songti SC", SimSun, serif; }
+#web .web-head p, #web .web-meta, #web .web-activity p { margin: 4px 0 0; color: #c5b8ca; overflow-wrap: anywhere; }
+#web .web-orbit { position: relative; flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #695b71; border-radius: 50%; color: #dec7de; }
+#web .web-orbit i { position: absolute; inset: 4px; border: 1px dashed #ac93b2; border-radius: 50%; }
+#web[data-running="true"] .web-orbit i { animation: web-orbit-spin 6s linear infinite; }
+@keyframes web-orbit-spin { to { transform: rotate(360deg); } }
+#web .web-state { padding: 4px 9px; border-radius: 20px; background: #302a34; color: #d5c9d9; font-size: 12px; }
+#web .web-state[data-online="true"], #web .web-outcome[data-state="ok"] { color: #b5d6c8; }
+#web #webProbeForm, #web .web-result { padding: 16px 22px; }
+#web #webProbeForm label { display: block; font-weight: 600; margin-bottom: 8px; }
+#web #webProbeQuery { box-sizing: border-box; width: 100%; min-height: 72px; resize: vertical; padding: 12px; line-height: 1.6; border-radius: 11px; color: #ebe3ed; background: #100e15; border: 1px solid #56495d; }
+#web .web-controls, #web .web-help { flex-wrap: wrap; justify-content: space-between; margin-top: 12px; }
+#web .web-controls span, #web .web-help span, #web .web-meta { color: #c0b2c6; font-size: 12px; line-height: 1.6; }
+#web #webSearchProbe { min-height: 38px; border-radius: 11px; background: #d2bad4; color: #211724; border: 0; font-weight: 650; }
+#web #webSearchProbe:disabled { background: #39303e; color: #b9a9bd; }
+#web .web-help { border-top: 1px solid #39303e; padding-top: 10px; }
+#web #webSetup { color: #dfc6e1; background: transparent; padding: 5px 8px; }
+#web .web-result { border-top: 1px solid #413746; }
+#web .web-result h3 { margin: 0; font-size: 15px; color: #c9bccf; }
+#web .web-result[data-tone="ok"] h3 { color: #b5d6c8; }
+#web .web-result[data-tone="warn"] h3 { color: #ddcaa8; }
+#web .web-result[data-tone="error"] h3, #web .web-outcome[data-state="failed"] { color: #e8b4bc; }
+#web #webAnswer, #web .web-meta { white-space: pre-wrap; overflow-wrap: anywhere; }
+#web #webAnswer { margin-top: 12px; line-height: 1.75; }
+#web #webTrace { margin-top: 14px; }
+#web summary { cursor: pointer; color: #d3bdd7; }
+#web .web-activity { margin-top: 14px; padding: 16px 22px; background: #18151cef; }
+#web .web-rows { padding: 0; margin: 0; list-style: none; }
+#web .web-row { flex-wrap: wrap; gap: 4px 12px; padding: 9px 0; border-bottom: 1px solid #39303e; color: #c0b4c6; font-size: 12px; font-variant-numeric: tabular-nums; }
+#web .web-row:last-child { border-bottom: 0; }
+#web .web-tool { flex: 1; color: #e1d7e4; overflow-wrap: anywhere; }
+#web .web-duration { min-width: 52px; text-align: right; }
+#web [hidden] { display: none !important; }
+body.reduced-motion #web .web-orbit i, body.low-effects #web .web-orbit i { animation: none; }
+@media (prefers-reduced-motion: reduce) { #web[data-running] .web-orbit i { animation: none; } }
+@media (max-width: 520px) {
+  #web .web-head, #web #webProbeForm, #web .web-result, #web .web-activity { padding: 14px; }
+  #web .web-controls { align-items: stretch; flex-direction: column; }
+  #web .web-head { flex-wrap: wrap; }
+}

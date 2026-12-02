@@ -1,0 +1,29 @@
+<section id="web" class="page" hidden>
+  <div class="heading compact">
+    <h1>联网搜索</h1>
+    <p>在工作台检验默认引擎的联网能力。聊天中的联网权限在各聊天设置中单独开启。</p>
+  </div>
+  <article class="web-console" aria-labelledby="webConsoleTitle">
+    <div class="web-head">
+      <span class="web-orbit" aria-hidden="true"><i></i>✦</span>
+      <div><h2 id="webConsoleTitle">联网自检台</h2><p id="webTarget">正在读取默认引擎…</p></div>
+      <span id="webConnection" class="web-state">读取中</span>
+    </div>
+    <form id="webProbeForm">
+      <label for="webProbeQuery">公开问题</label>
+      <textarea id="webProbeQuery" rows="2" maxlength="1000" required>请联网查找 Python 官方网站，并给出官网链接。</textarea>
+      <div class="web-controls"><span id="webCost">每次自检会调用模型并消耗引擎额度。</span><button type="submit" id="webSearchProbe" aria-describedby="webCost" disabled>运行联网自检</button></div>
+      <div class="web-help" id="webHelp" hidden><span id="webHint"></span><button type="button" id="webSetup"></button></div>
+    </form>
+    <div class="web-result" id="webProbeResult">
+      <h3 id="webVerdict" role="status">尚未自检</h3>
+      <p class="web-meta" id="webResultMeta" hidden></p>
+      <div id="webAnswer" hidden></div>
+      <details id="webTrace" hidden><summary>本次工具明细</summary><ul class="web-rows" id="webTraceRows"></ul></details>
+    </div>
+  </article>
+  <section class="web-activity" aria-labelledby="webActivityTitle">
+    <h2 id="webActivityTitle">最近联网活动</h2>
+    <p id="webEmpty">暂无联网工具活动。</p><ul class="web-rows" id="webOperations"></ul>
+  </section>
+</section>
