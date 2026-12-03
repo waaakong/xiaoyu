@@ -1,0 +1,49 @@
+#usage .usage-summary, #usage .usage-sheet {
+  min-width:0; border:1px solid #483e4d; border-radius:16px; padding:16px 20px;
+  background:#19161eef; color:#e8dfeb;
+}
+#usage .usage-summary { background:linear-gradient(115deg,#29212ef5,#18151bf5 75%); }
+#usage .usage-sheet { margin-top:14px; }
+#usage .usage-head, #usage #usagePages { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+#usage h2 { margin:0; font:500 19px/1.4 Georgia,"Songti SC",SimSun,serif; }
+#usage .usage-head p, #usage .usage-muted, #usage small, #usage dt, #usage .usage-filters label { font-size:12px; color:#c4b6cb; line-height:1.55; }
+#usage .usage-head p { margin:3px 0 0; }
+#usage #usageMetrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:14px 0 0; padding-top:12px; border-top:1px solid #4a3f4e; }
+#usage .usage-metric + .usage-metric { border-left:1px solid #423746; padding-left:14px; }
+#usage .usage-metric dd { margin:3px 0; color:#e6d6e8; font-size:20px; font-variant-numeric:tabular-nums; }
+#usage .usage-filters { display:grid; grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0 6px; }
+#usage .usage-filters label { min-width:0; display:flex; flex-direction:column; gap:4px; }
+#usage .usage-filters select { width:100%; }
+#usage button:not(.usage-row):not(.xy-select-trigger) { background:#312935; color:#e5d7e8; border:1px solid #56495c; border-radius:9px; min-height:32px; padding:4px 10px; }
+#usage #usageRefresh { white-space:nowrap; }
+#usage .usage-row { display:grid; grid-template-columns:minmax(0,2fr) minmax(76px,.55fr) minmax(88px,.4fr) 12px; align-items:center; gap:12px; width:100%; padding:11px 2px; text-align:left; background:transparent; color:#e7deea; border:0; border-top:1px solid #3e3542; border-radius:0; box-shadow:none; }
+#usage .usage-row:hover, #usage .usage-row:focus-visible { background:#302735; }
+#usage .usage-row-name, #usage .usage-row-stats { min-width:0; overflow-wrap:anywhere; }
+#usage .usage-row small { display:block; }
+#usage .usage-badge { justify-self:start; font-size:12px; color:#d8cbdc; padding:2px 7px; background:#332b38; border-radius:6px; overflow-wrap:anywhere; }
+#usage .usage-badge[data-tone=error] { color:#efbecc; background:#472d3b; }
+#usage .usage-badge[data-tone=warn] { color:#e5cea6; background:#3d3429; }
+#usage .usage-chevron { color:#baa7bf; }
+#usage #usagePages { justify-content:flex-end; padding-top:10px; border-top:1px solid #433947; color:#c3b4c9; font-size:12px; }
+#usage #usageDetail { box-sizing:border-box; width:min(460px,calc(100% - 30px)); max-height:80vh; overflow:auto; border-radius:22px; border:1px solid #716278; padding:20px; color:#e9dfed; background:linear-gradient(125deg,#312837ee,#1f1924f2); backdrop-filter:blur(20px); box-shadow:0 18px 70px #08060b80; }
+#usage #usageDetail::backdrop { background:#0d0911a1; }
+#usage #usageDetailBody { margin-top:12px; }
+#usage #usageDetail h3 { font-size:13px; margin:16px 0 6px; padding-top:10px; border-top:1px solid #57485e; }
+#usage .usage-dl { display:grid; grid-template-columns:minmax(75px,.55fr) minmax(0,1.5fr); gap:4px 12px; margin:0; }
+#usage .usage-dl dd { margin:0; text-align:right; overflow-wrap:anywhere; }
+body.low-effects #usage #usageDetail { backdrop-filter:none; background:#221c28; }
+#usage [hidden] { display:none!important; }
+@media(max-width:740px) {
+  #usage #usageMetrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #usage .usage-metric:nth-child(3) { border:0; padding-left:0; }
+}
+@media(max-width:520px) {
+  #usage .usage-summary, #usage .usage-sheet { padding:13px; }
+  #usage .usage-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #usage .usage-filters label:first-child { grid-column:1/-1; }
+  #usage .usage-row { grid-template-columns:minmax(0,1fr) auto; gap:4px 8px; }
+  #usage .usage-row-name { grid-column:1; }
+  #usage .usage-row-stats { grid-row:2; display:flex; gap:6px; align-items:center; }
+  #usage .usage-badge { grid-column:2; grid-row:1/3; }
+  #usage .usage-chevron { display:none; }
+}
