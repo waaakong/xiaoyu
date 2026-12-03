@@ -6,7 +6,7 @@ let scenePrefs={};
 try{scenePrefs=JSON.parse(localStorage.getItem(sceneKey))||{}}catch{}
 const initialPersona=scenePrefs.persona===1?1:0;
 const wallChoices=[0,1].map(p=>{
- const n=scenePrefs.choices?.[p];return Number.isInteger(n)&&n>=0&&n<3?n:(p===0?0:2);
+ const n=scenePrefs.choices?.[p];return Number.isInteger(n)&&n>=0&&n<wallpaperNames[p].length?n:(p===0?0:2);
 });
 function wallURL(person,number){return new URL('media/wallpapers/'+person+'-'+number+'.webp',document.URL).href}
 const art=wallChoices.map((n,p)=>wallURL(p,n));

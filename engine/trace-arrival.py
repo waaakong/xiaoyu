@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 MEDIA = Path(__file__).resolve().parents[1] / "web/media/arrival"
-FOCUS = ((.55, .25), (.49, .24), (.52, .34), (.68, .24), (.34, .23), (.72, .30))
+FOCUS = ((.55, .25), (.49, .24), (.52, .34), (.5, .43), (.68, .24), (.34, .23), (.72, .30), (.5, .40))
 # Marching squares, clockwise edge numbers starting at the top.
 SEGMENTS = ((), ((3, 0),), ((0, 1),), ((3, 1),), ((1, 2),), ((3, 0), (1, 2)),
             ((0, 2),), ((3, 2),), ((2, 3),), ((0, 2),), ((0, 1), (2, 3)),

@@ -181,6 +181,7 @@ require('./install-recall-desk.cjs')({target,rewrite});
 require('./install-usage-desk.cjs')({target,rewrite});
 require('./install-maintenance-desk.cjs')({target,rewrite});
 require('./install-setup-guide.cjs')({target,rewrite});
+require('./install-moment-journal.cjs')({target,rewrite});
 rewrite('ui/theme.js',"let completed=false,failed=false,stage=", "const boot=(phase,stage)=>parent.postMessage({type:'station-boot',phase,stage},'vesper://app');boot('start');let completed=false,failed=false,stage=");
 rewrite('ui/theme.js','if(!busy())return;failed=true;', "if(!busy())return;boot('failed',stage);failed=true;");
 rewrite('ui/theme.js','if(!failed)stage=String(value).slice(0,80);', "if(!failed){stage=String(value).slice(0,80);boot('stage',stage);}");

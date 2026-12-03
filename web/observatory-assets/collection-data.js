@@ -594,4 +594,4 @@ const stickerCatalog=[
     "src": "media/stickers/99.webp"
   }
 ];
-const wallpaperNames=[["荆棘月庭","银月廊桥","紫穹倒影"],["晴窗借阅","阵雨停在连廊","天文社的月出"]];
+const wallpaperNames=[["荆棘月庭","银月廊桥","紫穹倒影","荆冠月仪"],["晴窗借阅","阵雨停在连廊","天文社的月出","月相研习"]];
