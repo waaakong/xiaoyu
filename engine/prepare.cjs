@@ -174,6 +174,7 @@ fs.appendFileSync(path.join(target,'ui/vesper-station.css'),fs.readFileSync(path
 require('./remove-chat-plugins.cjs')(target);
 require('./install-model-directory.cjs')({target,rewrite});
 require('./install-environment-desk.cjs')({target,rewrite});
+require('./install-space-preferences.cjs')({target,rewrite});
 require('./install-web-desk.cjs')({target,rewrite});
 require('./install-voice-studio.cjs')({target,rewrite});
 require('./install-recall-desk.cjs')({target,rewrite});

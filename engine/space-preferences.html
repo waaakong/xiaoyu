@@ -1,0 +1,38 @@
+<section id="settings" class="page" hidden>
+  <div class="heading compact"><h1>设置</h1><p>这些偏好适用于当前微信空间。每个聊天单独设置的项目优先生效。</p></div>
+  <form id="settingsForm">
+    <fieldset id="prefFields" class="pref-fields">
+      <div class="pref-card">
+        <div class="pref-title"><span aria-hidden="true">☾</span><h2>微信空间偏好</h2></div>
+        <div class="pref-grid">
+          <label>默认人格<select id="defaultPersona"></select></label>
+          <label>默认模型<select id="defaultModel" aria-describedby="prefEngine"></select><small id="prefEngine"></small></label>
+          <label>唤醒昵称<input id="wakeWords" required placeholder="多个昵称用逗号分隔"></label>
+          <label>匹配位置<select id="keywordMatch"><option value="contains">消息任意位置</option><option value="prefix">仅消息开头</option></select></label>
+        </div>
+      </div>
+      <div class="pref-card"><h2>聊天能力</h2><div class="pref-switches">
+        <label><span>图片理解<small>允许模型读取聊天中的图片。</small></span><input type="checkbox" id="defaultImages"></label>
+        <label><span>图片与表情发送<small>允许角色从图库选图回复。</small></span><input type="checkbox" id="defaultStickers"></label>
+        <label><span>按需联网搜索<small>允许当前引擎使用原生联网工具。</small></span><input type="checkbox" id="defaultWeb"></label>
+        <label><span>自动生成历史摘要<small>整理聊天上下文，保留消息原文。</small></span><input type="checkbox" id="defaultSummary"></label>
+      </div></div>
+      <details class="pref-fold"><summary>续聊与上下文</summary><div class="pref-grid">
+        <label>群聊续聊时长（秒）<input id="followupSeconds" type="number" min="0" max="300" required></label>
+        <label>近期消息条数<input id="historyMessages" type="number" min="2" max="60" required></label>
+        <label>近期消息上限（字符）<input id="historyChars" type="number" min="1000" max="40000" required></label>
+        <label>记忆上限（字符）<input id="memoryChars" type="number" min="200" max="4000" required></label>
+      </div></details>
+      <details class="pref-fold"><summary>连接与运行</summary><div class="pref-grid">
+        <label>Codex 程序路径<input id="codexPath" required></label>
+        <label>模型回复超时（秒）<input id="timeoutSeconds" type="number" min="10" max="300" required></label>
+      </div></details>
+      <details class="pref-fold"><summary>兼容授权</summary>
+        <div class="pref-access"><p>旧名单用于提供默认授权。可以前往聊天逐一调整。</p><button type="button" id="prefChats">管理聊天授权 ↗</button></div>
+        <div class="pref-grid"><label>好友授权名单<textarea id="allowedUsers" rows="2"></textarea></label><label>群聊授权名单<textarea id="allowedGroups" rows="2"></textarea></label></div>
+      </details>
+    </fieldset>
+    <div class="pref-links"><button type="button" id="prefDisplay">工作台显示 ↗</button><button type="button" id="prefBackup">备份与维护 ↗</button></div>
+    <div id="prefSaveBar" hidden><div><strong id="prefCount"></strong><small id="prefReason"></small></div><button type="button" id="prefUndo">撤销更改</button><button type="submit" id="saveSettings">保存聊天偏好</button></div>
+  </form>
+</section>
