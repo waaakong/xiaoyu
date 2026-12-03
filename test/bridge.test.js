@@ -37,6 +37,21 @@ test('duplicate event only invokes model and sends once',async()=>{
   const e=group('小鱼你好');e.message.unshift({type:'at',data:{qq:'99'}});
   await f.b.handle(e);await f.b.handle(e);await f.drain();assert.equal(calls,1);assert.equal(f.sent.length,1);f.s.close();
 });
+test('only explicitly addressed group messages contribute to the role emotion',async t=>{
+  const f=fixture(async()=>({reply:'好',memories:[]}));
+  t.after(()=>f.s.close());
+  f.b.config={...config,defaults:{rhythmMode:'instant',humanStyle:false}};
+  const scope='qq:99:group:20';
+  await f.b.handle(group('太好了，成功了！'));
+  await f.drain();
+  assert.equal(f.s.emotion.read(scope,'default').stimulus.valence,0);
+  const addressed=group('太好了，成功了！');
+  addressed.message.unshift({type:'at',data:{qq:'99'}});
+  await f.b.handle(addressed);
+  await f.drain();
+  assert.ok(f.s.emotion.read(scope,'default').stimulus.valence>0);
+  assert.equal(f.s.emotion.read('qq:99:group:21','default').stimulus.valence,0);
+});
 test('confirmed delivery adds assistant and memory; failed delivery does not',async()=>{
   const f=fixture();await f.b.handle(event('喜欢喝茶'));await f.drain();assert.equal(f.s.memories('qq:99:private:10').length,1);assert.equal(f.s.history('qq:99:private:10',8).length,2);f.s.close();
   const g=fixture(undefined,async()=>{throw new Error('timeout');});await g.b.handle(event('喜欢喝茶'));await g.drain();assert.equal(g.s.memories('qq:99:private:10').length,0);assert.equal(g.s.history('qq:99:private:10',8).length,1);g.s.close();

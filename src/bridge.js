@@ -282,7 +282,14 @@ export class Bridge {
           const quotedMedia=activeQuote?this.store.dialogue.quotedMedia(r.scope,activeQuote.id,p.personaId):[];let quoteMediaNotice="";
           let images=[];if(p.images&&(r.hasImages||quotedMedia.some(m=>['image','mface'].includes(m.type))||r.forwardMedia?.some(m=>['image','mface'].includes(m.type)))&&this.media){try{r.memePacket=this.memeLearning&&!r.hasForward&&!r.social&&!quotedMedia.length?await this.memeLearning.prepare(r,{signal:controller.signal}):null;images=r.memePacket?r.memePacket.images:await this.media.incoming([...quotedMedia,...r.event.message,...(r.forwardMedia??[]).filter(m=>['image','mface'].includes(m.type))],this.onebot);}catch(e){if(controller.signal.aborted||entry.superseded)throw e;this.log('图片无法读取，本轮仅依据文字回复。');}}
           if(r.memePacket)r.memePacket.entries.forEach((item,i)=>{item.sourceId=r.mediaSourceIds?.[i]??rowId;});
-          const emotion=this.store.emotion.observe(r.scope,p.personaId,r.text,{speech:options.speech,turnId,sourceId:rowId,variation:p.humanStyle!==false});
+          const emotionFragments=parts.filter(part=>!part.r.hasForward&&!part.r.social&&(!r.group||part.r.groupAddressing?.explicit)).map(part=>{
+            const original=part.raw?.event??part.r.event;
+            const sourceId=original.wechatServerId??original.message_id;
+            return {eventId:sourceId==null||String(sourceId)===''?'row:'+part.rowId:'message:'+sourceId,sourceId:part.rowId,text:part.raw?.text??part.r.text};
+          });
+          const emotion=emotionFragments.length
+            ?this.store.emotion.observe(r.scope,p.personaId,r.text,{speech:options.speech,turnId,actor:r.user,fragments:emotionFragments,variation:p.humanStyle!==false})
+            :this.store.emotion.read(r.scope,p.personaId);
           r.expressionEmotion=expressionEmotion(this.selfModel?.voiceEmotion(r,emotion)??emotion,this.life?.settings?.(),{key:r.scope+'|'+p.personaId+'|'+turnId,text:r.text});r.socialStyle=socialProfile({text:r.text,state:r.expressionEmotion,key:r.scope+'|'+p.personaId+'|'+turnId,enabled:p.humanStyle!==false});timing.expression={mode:r.socialStyle.mode,tone:r.socialStyle.tone??'neutral',bubbles:r.socialStyle.bubbles};
           const quoteSources=quoteCandidates(this.store,r,history,rowId,{supported:parsePlatform(r.scope)!=='wechat'||!!this.onebot.capabilities?.nativeQuote,policy:s=>policyFor(this.config,s)});
           if(quotedMedia.some(m=>['image','mface'].includes(m.type)))quoteMediaNotice=images.length?'\n[本次附图包含明确引用原消息的图片/表情，原作者与本轮提问者可能不同；按实际画面回答，不把历史占位文字当成图片内容。]':'\n[引用图片附件未能读取，请具体说明暂时读取不到原表情，请对方重新发送，不要说对方发空壳或责怪对方。]';
