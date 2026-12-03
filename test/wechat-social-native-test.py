@@ -27,7 +27,9 @@ def field(key,value):return varint((key<<3)|2)+varint(len(value))+value
 class SocialNative(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        build=ROOT/'data/wechat-social-research/build-mock';manifest=json.loads((build/'manifest.json').read_text())
+        build=Path(os.environ.get('XIAOYU_SOCIAL_BUILD',ROOT/'data/wechat-social-research/build-mock'))
+        mock_manifest=build/'mock-manifest.json'
+        manifest=json.loads((mock_manifest if mock_manifest.exists() else build/'manifest.json').read_text())
         if manifest.get('offlineTest') is not True:raise RuntimeError('Refusing non-mock DLL')
         cls.dll=c.WinDLL(str(build/'XiaoyuWechatSocialMock.dll'))
         cls.dll.XiaoyuSocialValidate.argtypes=[c.c_void_p,c.c_uint];cls.dll.XiaoyuSocialValidate.restype=c.c_int
@@ -58,12 +60,19 @@ class SocialNative(unittest.TestCase):
         message=field(1,number(1,2**64-2));self.assertEqual(self.dll.XiaoyuSocialParse(message,len(message),1,c.byref(server_id),c.byref(ret)),1);self.assertEqual(ret.value,-2)
         for message in [b'\x80',b'\x0a\xff',b'\x0a\x08\x01']:
             self.assertEqual(self.dll.XiaoyuSocialParse(message,len(message),1,c.byref(server_id),c.byref(ret)),0)
+    def test_task_lifecycle_preserves_response_completion_and_destruction(self):
+        if not hasattr(self.dll,'XiaoyuSocialLifecycleTest'):self.skipTest('legacy mock does not export lifecycle probe')
+        self.dll.XiaoyuSocialLifecycleTest.restype=c.c_int
+        self.assertEqual(self.dll.XiaoyuSocialLifecycleTest(),1)
+        self.assertEqual(self.dll.XiaoyuSocialLifecycleTest(),1)
     def test_http_auth_target_dedup_limit_and_promotion(self):
         with self.assertRaises(urllib.error.HTTPError) as e:self.request('/health',token='b'*64)
         self.assertEqual(e.exception.code,403)
         with self.assertRaises(urllib.error.HTTPError) as e:self.request('/submit',packet(peer='wx_unapproved'))
         self.assertEqual(e.exception.code,403);self.assertEqual(self.request('/health')['submissions'],0)
-        first=packet();self.assertEqual(self.request('/submit',first)['state'],'server-accepted')
+        first=packet();result=self.request('/submit',first);self.assertEqual(result['state'],'server-accepted')
+        if hasattr(self.dll,'XiaoyuSocialLifecycleTest'):
+            self.assertTrue(result['taskCompleted']);self.assertTrue(result['taskDestroyed'])
         with self.assertRaises(urllib.error.HTTPError) as e:self.request('/submit',first)
         self.assertEqual(e.exception.code,409)
         self.assertEqual(self.request('/submit',packet(kind=2))['ret'],0)

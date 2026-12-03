@@ -11,7 +11,7 @@ import urllib.request
 import urllib.error
 import uuid
 ROOT=Path(__file__).resolve().parents[1]
-BUILD=ROOT/'data/wechat-native-research/build-mentions'
+BUILD=Path(os.environ.get('XIAOYU_MENTION_BUILD',ROOT/'data/wechat-native-research/build-mentions'))
 spec=importlib.util.spec_from_file_location('loader',ROOT/'scripts/load-wechat-native.py')
 loader=importlib.util.module_from_spec(spec);spec.loader.exec_module(loader)
 TOKEN='a'*64
@@ -47,5 +47,16 @@ class MentionTests(unittest.TestCase):
  def test_disabled_mask_cannot_submit(self):
   self.dll.XiaoyuStop(None);self.start(0)
   try:self.assertEqual(self.request('/send-at',packet())[0],403)
+  finally:self.dll.XiaoyuStop(None);self.start(16)
+ def test_current_single_trial_is_target_bound(self):
+  manifest=BUILD/'manifest.json'
+  if not manifest.exists() or json.loads(manifest.read_text()).get('version')!='4.2.0.53':self.skipTest('current exact-build acceptance scope')
+  self.dll.XiaoyuStop(None)
+  config=loader.start_config(os.getpid(),self.port,1,TOKEN,'wx_test',16,ROOT/'data/wechat-native-research/outgoing')
+  self.assertEqual(self.dll.XiaoyuStart(c.byref(config)),0)
+  try:
+   self.assertEqual(self.request('/send-at',packet())[0],403)
+   self.assertEqual(self.request('/send-at',packet(peer='12345678901@chatroom',member='wxid_release_fixture'))[0],200)
+   self.assertEqual(self.request('/send-at',packet(peer='12345678901@chatroom',member='wxid_release_fixture'))[0],409)
   finally:self.dll.XiaoyuStop(None);self.start(16)
 if __name__=='__main__':unittest.main()

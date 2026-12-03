@@ -12,3 +12,14 @@ test('outdated semantic hits disappear when content changes or service fails',as
 test('catalogue index incrementally skips identical vectors and treats diary toggle consistently',async t=>{const{s,ctx,source}=fixture(t),id=source('聊过白茶');s.cognition.saveNote({scope,personaId:'default',kind:'moment',domain:'notebook',title:'日记',text:'白茶日记',sourceId:id});s.archive.configure({embeddingEnabled:true,embeddingModel:'mock'});let calls=0;s.archive.fetch=async(url,o)=>{calls++;return {ok:true,text:async()=>JSON.stringify({data:JSON.parse(o.body).input.map(()=>({embedding:[1,0]}))})};};assert.equal((await s.archive.index({scope,personaId:'default'})).indexed,1);assert.equal((await s.archive.index({scope,personaId:'default'})).indexed,0);assert.equal(calls,1);s.archive.configure({diaryRecall:false});const record=s.catalog.page(ctx).records[0];assert.equal(record.permission.recallAllowed,false);assert.equal(s.archive.documents(scope,'default').length,0);});
 test('pinning never turns an unrelated birthday into an answer about a name',t=>{const{s,ctx,source}=fixture(t),id=source('我的生日是农历十月十二');s.remember(scope,'生日','农历十月十二',{sourceId:id,pinned:true});const recall=new RecallSession(s,{scope,members:['10'],personaId:'default',query:'你叫什么名字',preview:true}).prepare();assert.doesNotMatch(recall.memory,/十月十二/);assert.equal(s.catalog.search(ctx,'你叫什么名字').length,0);});
 test('semantic similarity cannot substitute a birthday slot for an explicit name question',async t=>{const{s,ctx,source}=fixture(t),id=source('我的生日是农历十月十二');s.remember(scope,'生日','农历十月十二',{sourceId:id,pinned:true});s.archive.configure({embeddingEnabled:true,embeddingModel:'mock'});s.archive.fetch=async(url,o)=>({ok:true,text:async()=>JSON.stringify({data:JSON.parse(o.body).input.map(()=>({embedding:[1,0]}))})});await s.archive.index({scope,personaId:'default'});await s.archive.prepareQuery(scope,'default','你叫什么名字');assert.equal(s.catalog.search(ctx,'你叫什么名字').length,0);});
+test('catalogue validates a shared source once per read and rejects cyclic evidence',t=>{
+  const {s,ctx,source}=fixture(t),id=source('一个反复引用的话题');
+  for(const title of ['第一篇','第二篇','第三篇'])s.cognition.saveNote({scope,personaId:'default',kind:'user',title,text:'同一条来源',sourceId:id});
+  const original=s.catalog.dependencies.bind(s.catalog),lookups=new Map();
+  s.catalog.dependencies=sourceId=>{lookups.set(sourceId,(lookups.get(sourceId)??0)+1);return original(sourceId);};
+  const list=s.catalog.list(ctx);
+  assert.equal(list.length,3);
+  assert.equal(lookups.get(id),1);
+  s.catalog.tagMessage(id,[{catalogId:list[0].id,fingerprint:list[0].fingerprint}]);
+  assert.equal(s.catalog.list(ctx).length,0);
+});

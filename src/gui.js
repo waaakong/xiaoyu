@@ -83,7 +83,7 @@ export async function startGui({open=true,autoConnect=true,port=0,runtime:provid
           if(route==='/api/wechat/moments/images/file'){const images=hostRuntime.wechat.context().moments.images,f=url.searchParams.get('thumbnail')==='1'?await images.thumbnail(url.searchParams.get('id')):images.file(url.searchParams.get('id'));res.writeHead(200,{...headers,'Content-Type':f.mime,'Cache-Control':'private, max-age=3600'});res.end(f.bytes);return;}
           if(route==='/api/wechat/moments/images'){const m=hostRuntime.wechat.context().moments;await m.ensureImages();json(200,m.images.dashboard({query:url.searchParams.get('query')??'',category:url.searchParams.get('category')??'',offset:url.searchParams.get('offset'),limit:url.searchParams.get('limit')}));return;}
           if(route==='/api/wechat/moments/comments'){json(200,hostRuntime.wechat.context().moments.comments.dashboard({limit:url.searchParams.get('limit')??200,offset:url.searchParams.get('offset')??0}));return;}
-          if(route==='/api/wechat/moments'){json(200,await hostRuntime.wechat.context().moments.dashboard());return;}
+          if(route==='/api/wechat/moments'){json(200,hostRuntime.wechat.context().moments.dashboardData());return;}
           if(route==='/api/notebook'){json(200,runtime.notebook.dashboard());return;}
           if(route==='/api/qzone'){json(200,hostRuntime.qzone.dashboard());return;}
           if(route==='/api/qzone/media-view'){json(200,hostRuntime.qzone.mediaView(url.searchParams.get('id')));return;}
@@ -110,7 +110,8 @@ export async function startGui({open=true,autoConnect=true,port=0,runtime:provid
           if(route==='/api/speech'){json(200,runtime.speech.state());return;}
           if(route==='/api/voice'){json(200,{...runtime.voice.state(),transports:{qqOnline:!!hostRuntime.accountId,wechatOnline:!!hostRuntime.wechat.child?.onebot?.connected,wechatVoiceVerified:!!hostRuntime.wechat.child?.onebot?.capabilities?.voice}});return;}
           if(route==='/api/settings'){const c=runtime.configuration?runtime.configuration():JSON.parse(fs.readFileSync(path.join(root,'config.json'),'utf8'));c.codexPath=findCodex(c.codexPath);json(200,{config:c,persona:runtime.store.persona('default').text});return;}
-          if(route==='/api/catalog'){json(200,{contacts:runtime.contacts(),personas:runtime.store.personas(),models:[...(hostRuntime.models??[]).map(m=>({...m,engine:'codex'})),...(hostRuntime.engines.dshModels??[]).map(m=>({...m,engine:'dsh'}))],assets:runtime.store.assets(),libraries:runtime.store.libraries(),moods:MOODS});return;}
+          if(route==='/api/catalog/assets'){json(200,runtime.store.assets());return;}
+          if(route==='/api/catalog'){const includeAssets=url.searchParams.get('assets')!=='0';json(200,{contacts:runtime.contacts(),personas:runtime.store.personas(),models:[...(hostRuntime.models??[]).map(m=>({...m,engine:'codex'})),...(hostRuntime.engines.dshModels??[]).map(m=>({...m,engine:'dsh'}))],assets:includeAssets?runtime.store.assets():[],...(includeAssets?{}:{assetCount:runtime.store.db.prepare('SELECT count(*) n FROM assets').get().n}),libraries:runtime.store.libraries(),moods:MOODS});return;}
           if(route==='/api/packs/market'){json(200,await runtime.packs.catalog({refresh:url.searchParams.get('refresh')==='1'}));return;}
           if(route==='/api/packs/detect'){json(200,runtime.packs.detect());return;}
           if(route==='/api/packs/export'){const bytes=await runtime.packs.exportZip(url.searchParams.get('id'),{version:url.searchParams.get('version')||undefined});res.writeHead(200,{...headers,'Content-Type':'application/zip','Content-Disposition':'attachment; filename="meme-pack.zip"'});res.end(bytes);return;}
@@ -153,6 +154,10 @@ export async function startGui({open=true,autoConnect=true,port=0,runtime:provid
         if(route==='/api/wechat/moments/publication/reconcile'){json(200,await hostRuntime.wechat.context().moments.publisher.reconcile(body.id));return;}
         if(route==='/api/wechat/moments/comments/validate'){if(body.confirm!==true)throw Error('请确认将向该朋友圈发布这条核验回复');json(200,await hostRuntime.wechat.context().moments.comments.replyManual({...body,validation:true}));return;}
         if(route==='/api/wechat/moments/comments/reply'){json(200,await hostRuntime.wechat.context().moments.comments.replyManual({commentId:body.commentId,text:body.text}));return;}
+        if(route==='/api/wechat/moments/comments/media-draft'){json(200,await hostRuntime.wechat.context().moments.comments.mediaDrafts.prepare(body));return;}
+        if(route==='/api/wechat/moments/comments/media-send'){json(200,hostRuntime.wechat.context().moments.comments.mediaDrafts.send(body));return;}
+        if(route==='/api/wechat/moments/comments/media-preview'){json(200,await hostRuntime.wechat.context().moments.comments.mediaPreview(body));return;}
+        if(route==='/api/wechat/moments/comments/decision'){json(200,hostRuntime.wechat.context().moments.comments.overrideDecision(body));return;}
         if(route==='/api/wechat/moments/comments/reply-preview'){json(200,await hostRuntime.wechat.context().moments.comments.previewReply(body));return;}
         if(route==='/api/wechat/moments/comments/post-policy'){json(200,hostRuntime.wechat.context().moments.comments.configurePost(body));return;}
         if(route==='/api/wechat/moments/comments/reconcile'){json(200,await hostRuntime.wechat.context().moments.comments.reconcile(body));return;}

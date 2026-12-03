@@ -73,15 +73,45 @@ function I([double]$v){ if([double]::IsNaN($v) -or [double]::IsInfinity($v)){ret
 $hwnd=[W]::Find([uint32]$TargetPid)
 $result.targetPid=$TargetPid
 if($hwnd -eq [IntPtr]::Zero){ $hwnd=[W]::FindAny([uint32]$TargetPid); if($hwnd -ne [IntPtr]::Zero){ [void][W]::ShowWindow($hwnd,9); Start-Sleep -Milliseconds 800 } }
-if($hwnd -eq [IntPtr]::Zero){ $result.error='no-window'; Save; exit 0 }
+if($hwnd -eq [IntPtr]::Zero){ $result.error='请从托盘打开微信主窗口后重试'; Save; exit 0 }
 $result.hwnd=[string]$hwnd
 $root=[System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
+if($req.controlProbe -eq $true){
+ $elements=$root.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)
+ $result.controls=[ordered]@{count=$elements.Count;discover=$false;moments=$false;camera=$false;editor=$false;cancel=$false;discard=$false}
+ for($i=0;$i -lt $elements.Count;$i++){
+  try{
+   $control=$elements.Item($i).Current
+   if($control.IsOffscreen){continue}
+   switch($control.Name){
+    '发现' { $result.controls.discover=$true }
+    '朋友圈' { $result.controls.moments=$true }
+    '相机' { $result.controls.camera=$true }
+    '发表' { if($control.ClassName -eq 'mmui::XTabBarItem'){$result.controls.camera=$true} }
+    '取消' { $result.controls.cancel=$true }
+    '不保留' { $result.controls.discard=$true }
+   }
+   if($control.AutomationId -eq 'SnsPublishPanel'){$result.controls.editor=$true}
+  }catch{}
+ }
+ $result.ok=$true
+ $result.stage='control-probe'
+ Save
+ exit 0
+}
+if($root.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition).Count -le 1){
+ $result.stage='control-unavailable'
+ $result.error='当前微信未向小鱼提供可操作的朋友圈控件，可在小鱼中复制草稿正文后到微信手动发表'
+ Save
+ exit 0
+}
 [W]::ForceForeground($hwnd)
 Start-Sleep -Milliseconds 800
 [void][W]::HideTray([uint32]$TargetPid)
 Start-Sleep -Milliseconds 1800
 $hwnd=[W]::Find([uint32]$TargetPid)
-if($hwnd -ne [IntPtr]::Zero){ $root=[System.Windows.Automation.AutomationElement]::FromHandle($hwnd) }
+if($hwnd -eq [IntPtr]::Zero){ $result.error='请从托盘打开微信主窗口后重试'; Save; exit 0 }
+$root=[System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
 [void][W]::HideTray([uint32]$TargetPid)
 function ByName([string]$name){
  try{ $handle=[W]::Find([uint32]$TargetPid);if($handle -ne [IntPtr]::Zero){$script:root=[System.Windows.Automation.AutomationElement]::FromHandle($handle)} }catch{}
@@ -332,12 +362,12 @@ try{
    $disc=ByName '发现'
    $result.notes += ('nav-disc|'+$disc.Count)
    if($disc.Count -gt 0){ ClickEl $disc[0].e; Start-Sleep -Milliseconds 700 }
-   else { [W]::Click(471,388); Start-Sleep -Milliseconds 700 }
+   else { throw 'discover-missing' }
    $root=[System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
    $mom=ByName '朋友圈'
    $result.notes += ('nav-mom|'+$mom.Count)
    if($mom.Count -gt 0){ ClickEl $mom[0].e; Start-Sleep -Milliseconds 900 }
-   else { [W]::Click(531,230); Start-Sleep -Milliseconds 900 }
+   else { throw 'moments-entry-missing' }
    $root=[System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
    $list=SnsList
    $result.notes += ('nav-list|'+([bool]($list -ne $null)))

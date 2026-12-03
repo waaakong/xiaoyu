@@ -237,3 +237,6 @@
 .moment-workflow-tabs button{background:transparent;color:inherit;border:1px solid #91b7c43d}.moment-workflow-tabs button[aria-selected=true]{background:#84c9d62e;color:inherit;border-color:#84c9d68c}.moments-page .moment-compose,.moments-page .moment-review{scroll-margin-top:90px}
 
 @media(max-width:600px){.moments-page .moment-compose,.moments-page .moment-review{scroll-margin-top:150px}.moment-final-review .actions{display:flex;flex-wrap:wrap}.moment-workflow-tabs button{flex-basis:120px}}
+.moment-media-dialog { width:min(680px,90vw); max-height:85vh; overflow:auto; border:1px solid var(--line,rgba(255,255,255,.16)); border-radius:18px; padding:20px; background:var(--panel,#22313a); color:var(--text,#e8edf2); }
+.moment-media-dialog img { display:block; max-width:100%; max-height:55vh; object-fit:contain; margin:12px auto; border-radius:10px; }
+.moment-media-dialog::backdrop { background:rgba(0,0,0,.55); backdrop-filter:blur(5px); }

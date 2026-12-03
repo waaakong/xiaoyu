@@ -8,4 +8,24 @@ test('closed panel or published=true alone never proves success and unknown cann
 test('only explicit safe pre-submit errors retry preparation, never a timeout after click',async()=>{for(const safe of [true,false]){let calls=0;const f=fixture({publish:async()=>{calls++;const e=Error('lost');e.submissionAttempted=!safe;e.retryable=true;throw e;}});try{await assert.rejects(f.pub.execute(request),/lost/);assert.equal(calls,safe?2:1);assert.equal(f.pub.jobs()[0].status,safe?'not-submitted':'unknown');}finally{f.close();}}});
 test('restart keeps unknown attempts and reconciliation only reads',async()=>{const f=fixture({snapshot:async()=>before,publish:async()=>{throw Error('timeout');}});try{await assert.rejects(f.pub.execute(request));const j=f.pub.jobs()[0];let reads=0;const p=new MomentsPublisher(f.runtime,{now:()=>now,snapshot:async()=>{reads++;return after;},publish:async()=>{throw Error('must not send');}});assert.equal((await p.reconcile(j.id)).status,'published');assert.equal(reads,1);}finally{f.close();}});
 test('concurrent manual and planned publication share one lock',async()=>{let resolve;const f=fixture({publish:()=>new Promise(r=>resolve=r)});try{const a=f.pub.execute(request);while(!resolve)await new Promise(r=>setTimeout(r,1));await assert.rejects(f.pub.execute(request,{source:'plan'}),/正在进行/);resolve({submissionAttempted:true});await a;}finally{f.close();}});
+test('an incompatible planned receipt channel prevents submission',async()=>{
+ const f=fixture({requirePlanSnapshot:()=>true,snapshot:async()=>{throw Error('incompatible');}});
+ try{
+  await assert.rejects(f.pub.execute(request,{source:'plan'}),{submissionAttempted:false});
+  assert.equal(f.calls,0);
+ }finally{f.close();}
+});
+test('startup corrects the known preflight failure and preserves other unknown outcomes',async()=>{
+ const f=fixture({publish:async()=>{throw Error('微信控件适配版本或实时账号证据无效');}});
+ try{
+  await assert.rejects(f.pub.execute(request));
+  await assert.rejects(f.pub.execute({...request,text:'其他任务'}));
+  const a=f.pub.jobs().find(row=>JSON.parse(f.pub.row(row.id).payload).text===request.text);
+  const b=f.pub.jobs().find(row=>row.id!==a.id);
+  f.store.db.prepare('UPDATE moments_publish_jobs SET result=? WHERE id=?').run(JSON.stringify({error:'timeout'}),b.id);
+  new MomentsPublisher(f.runtime);
+  assert.equal(f.pub.row(a.id).status,'not-submitted');
+  assert.equal(f.pub.row(b.id).status,'unknown');
+ }finally{f.close();}
+});
 test('media staged paths handle spaces and the original file stays unchanged',async()=>{const f=fixture({verify:async()=>({verified:true,objectId:'123'})});try{const file=path.join(f.runtime.manager.dataDir,'movie with spaces.mp4');fs.writeFileSync(file,'test video fixture');await f.pub.execute({...request,media:[file]});const row=f.pub.jobs()[0],payload=JSON.parse(f.pub.row(row.id).payload);assert.notEqual(payload.media[0],file);assert.equal(fs.readFileSync(payload.media[0],'utf8'),'test video fixture');assert.equal(fs.readFileSync(file,'utf8'),'test video fixture');}finally{f.close();}});

@@ -264,19 +264,20 @@ export class Bridge {
         entry.parts=parts;q.active=entry;applyBatch(entry,parts);for(const x of parts)this.store.tagTurn(x.rowId,r.policy.personaId,turnId);
         if(controller.signal.aborted||!policyFor(this.config,r.scope).enabled)return;
         const dequeuedAt=Date.now(),timing={...(Number.isFinite(event.wechatTiming?.readerObservedAgeMs)?{readerObservedAgeMs:event.wechatTiming.readerObservedAgeMs}:{}),batchWaitMs,batchMessages:parts.length,batchImages:r.event.message.filter(s=>['image','mface'].includes(s.type)).length,queueMs:Math.max(0,dequeuedAt-receivedAt-(options.speech?.inputMs??0)),...(options.speech?{speechMs:options.speech.inputMs}: {})};
-        let response,usageSaved=false,recallSession=null,failureCode=null;
+        let response,usageSaved=false,recallSession=null,failureCode=null,modelStartedAt=null;
         const saveUsage=status=>{if(usageSaved)return;usageSaved=true;this.store.usage(r.scope,{runId:turnId,kind:'chat',status,...(failureCode?{errorCode:failureCode}:{}),engine:response?.engine??r.policy.engine??'codex',model:response?.model??r.policy.model??null,transport:response?.transport??null,recall:recallSession?.diagnostics(),web:response?.web,...response?.usage,timing:{...response?.timing,...timing,superseded:!!entry.superseded,totalMs:Date.now()-receivedAt}});};
-        this.store.chatState.restore(r);r.replyPreferenceRevision=this.store.chatState.get(r).revision;
-        const p=r.policy,currentContext=this.store.shared.context(r.scope,r.user,s=>policyFor(this.config,s)),activeQuote=quote&&this.store.shared.messageAllowed(quote.id,currentContext)?quote:null,rawHistory=(p.contextLinking===false?this.store.history(r.scope,p.historyMessages,rowId,p.historyChars):this.store.dialogue.history(r.scope,rowId,p.historyMessages,p.historyChars,r.group?p.personaId:null)).filter(h=>!parts.some(x=>x.rowId===h.id)&&(!r.group||h.personaId===p.personaId)&&this.store.shared.messageAllowed(h.id,currentContext)&&this.store.catalog.messageAllowed(h.id,currentContext));const cold=coldHistory(rawHistory,r.text),window=p.contextLinking===false?{history:cold.rows,focus:null,recallQuery:r.text,omittedIds:[]}:this.store.dialogue.window(r,cold.rows,activeQuote),history=window.history;r.conversationFocus=window.focus;timing.coldStart=cold.cold;
-        const members=r.group?[r.user,...history.slice(-10).flatMap(h=>{try{return [String(JSON.parse(h.speaker).id)];}catch{return [];}})]:[r.user];
-        const groupContext=this.store.chatState.prompt(r,history);
-        await this.store.archive?.prepareQuery(r.scope,p.personaId,window.recallQuery,{signal:controller.signal});
-        recallSession=new RecallSession(this.store,{scope:r.scope,members:[...new Set(members)].slice(0,5),query:window.recallQuery,budget:Math.max(0,p.memoryChars-groupContext.length),history,before:rowId,signal:controller.signal,policy:s=>policyFor(this.config,s),quoteId:activeQuote?.id,personaId:p.personaId,runId:turnId}).prepare();
-        const originalFresh=recallSession.assertFresh.bind(recallSession);recallSession.assertFresh=()=>{originalFresh();if(entry.superseded)throw Object.assign(Error('新片段已到达，旧回复停止提交'),{deliveryAttempted:false});if(!this.store.chatState.fresh(r))throw Error('本群上下文来源已改变');};
-        const gate=naturalGate(p,receivedAt,controller.signal,{assertFresh:()=>recallSession.assertFresh(),state:()=>r.expressionEmotion,mode:()=>r.socialStyle?.mode,timing});r.replyGate=gate;r.markSubmitted=()=>{recallSession.assertFresh();entry.submitted=true;};
-        timing.context={groupContextChars:groupContext.length,groupContextSources:r.groupContextBinding?.refs.map(x=>x.id)??[],linked:p.contextLinking!==false,sourceIds:r.turnParts.map(x=>x.id),historyIds:history.map(x=>x.id),quoteId:activeQuote?.id??null,focus:window.focus,omittedHistoryIds:window.omittedIds};
-        this.life?.memory(r,recallSession);this.store.archive?.work(r.scope,p.personaId,r.user,r.conversationFocus,parts.map(x=>x.rowId));const memory=recallSession.memory;
+        const p=r.policy;
         try{
+          this.store.chatState.restore(r);r.replyPreferenceRevision=this.store.chatState.get(r).revision;
+          const currentContext=this.store.shared.context(r.scope,r.user,s=>policyFor(this.config,s)),activeQuote=quote&&this.store.shared.messageAllowed(quote.id,currentContext)?quote:null,rawHistory=(p.contextLinking===false?this.store.history(r.scope,p.historyMessages,rowId,p.historyChars):this.store.dialogue.history(r.scope,rowId,p.historyMessages,p.historyChars,r.group?p.personaId:null)).filter(h=>!parts.some(x=>x.rowId===h.id)&&(!r.group||h.personaId===p.personaId)&&this.store.shared.messageAllowed(h.id,currentContext)&&this.store.catalog.messageAllowed(h.id,currentContext));const cold=coldHistory(rawHistory,r.text),window=p.contextLinking===false?{history:cold.rows,focus:null,recallQuery:r.text,omittedIds:[]}:this.store.dialogue.window(r,cold.rows,activeQuote),history=window.history;r.conversationFocus=window.focus;timing.coldStart=cold.cold;
+          const members=r.group?[r.user,...history.slice(-10).flatMap(h=>{try{return [String(JSON.parse(h.speaker).id)];}catch{return [];}})]:[r.user];
+          const groupContext=this.store.chatState.prompt(r,history);
+          await this.store.archive?.prepareQuery(r.scope,p.personaId,window.recallQuery,{signal:controller.signal});
+          recallSession=new RecallSession(this.store,{scope:r.scope,members:[...new Set(members)].slice(0,5),query:window.recallQuery,budget:Math.max(0,p.memoryChars-groupContext.length),history,before:rowId,signal:controller.signal,policy:s=>policyFor(this.config,s),quoteId:activeQuote?.id,personaId:p.personaId,runId:turnId}).prepare();
+          const originalFresh=recallSession.assertFresh.bind(recallSession);recallSession.assertFresh=()=>{originalFresh();if(entry.superseded)throw Object.assign(Error('新片段已到达，旧回复停止提交'),{deliveryAttempted:false});if(!this.store.chatState.fresh(r))throw Error('本群上下文来源已改变');};
+          const gate=naturalGate(p,receivedAt,controller.signal,{assertFresh:()=>recallSession.assertFresh(),state:()=>r.expressionEmotion,mode:()=>r.socialStyle?.mode,timing});r.replyGate=gate;r.markSubmitted=()=>{recallSession.assertFresh();entry.submitted=true;};
+          timing.context={groupContextChars:groupContext.length,groupContextSources:r.groupContextBinding?.refs.map(x=>x.id)??[],linked:p.contextLinking!==false,sourceIds:r.turnParts.map(x=>x.id),historyIds:history.map(x=>x.id),quoteId:activeQuote?.id??null,focus:window.focus,omittedHistoryIds:window.omittedIds};
+          this.life?.memory(r,recallSession);this.store.archive?.work(r.scope,p.personaId,r.user,r.conversationFocus,parts.map(x=>x.rowId));const memory=recallSession.memory;
           let forwardedSpeech='';if(p.speechInput&&this.speech?.config().enabled){const record=r.forwardMedia?.find(m=>m.type==='record');if(record)try{const result=await this.speech.transcribe(record,this.onebot,{signal:controller.signal,assertFresh:()=>{recallSession.assertFresh();if(!policyFor(this.config,r.scope).speechInput)throw Error('语音识别已撤回');}});forwardedSpeech='\n[转发资料第'+record.recordIndex+'条语音转写；作者未经核验] '+result.text.slice(0,1200);}catch{forwardedSpeech='\n[转发资料里的语音未能读取，不要猜测内容]';}}
           const quotedMedia=activeQuote?this.store.dialogue.quotedMedia(r.scope,activeQuote.id,p.personaId):[];let quoteMediaNotice="";
           let images=[];if(p.images&&(r.hasImages||quotedMedia.some(m=>['image','mface'].includes(m.type))||r.forwardMedia?.some(m=>['image','mface'].includes(m.type)))&&this.media){try{r.memePacket=this.memeLearning&&!r.hasForward&&!r.social&&!quotedMedia.length?await this.memeLearning.prepare(r,{signal:controller.signal}):null;images=r.memePacket?r.memePacket.images:await this.media.incoming([...quotedMedia,...r.event.message,...(r.forwardMedia??[]).filter(m=>['image','mface'].includes(m.type))],this.onebot);}catch(e){if(controller.signal.aborted||entry.superseded)throw e;this.log('图片无法读取，本轮仅依据文字回复。');}}
@@ -301,7 +302,7 @@ export class Bridge {
           // Warm static file checks and the idle sender while the cloud model works.
           // No focus, UI input, message submission or live identity reuse here.
           if(this.onebot.prepareReply)Promise.resolve().then(()=>this.onebot.prepareReply(event,{signal:controller.signal})).catch(()=>{});
-          recallSession.assertFresh();controller.signal.throwIfAborted();const modelStartedAt=Date.now();
+          recallSession.assertFresh();controller.signal.throwIfAborted();modelStartedAt=Date.now();
           response=await this.codex.chat({scope:r.scope,engine:p.engine,persona,history,memory,text,user:r.user,signal:controller.signal,model:p.model,webSearch:networkAllowed,images,assets,memeContext:r.memePacket?.context??null,selfQuery:this.selfModel?.settings().enabled?(r.selfQuery??=this.selfModel.forChat(r)):null,summary:recallSession.summary,recallSession});
           timing.generationMs=Date.now()-modelStartedAt;await gate.first();
           if(controller.signal.aborted||!policyFor(this.config,r.scope).enabled){saveUsage('cancelled');return;}
@@ -346,7 +347,21 @@ export class Bridge {
           if(response.searchUsed)this.log('本轮使用了'+(response.engine==='dsh'?'DSH':'Codex')+'原生联网；执行记录与耗时见聊天用量。');
           this.followups.set(r.memberScope,Date.now()+p.followupSeconds*1000);
           if(p.autoSummary&&!controller.signal.aborted)q.needsSummary=true;
-        }catch(error){failureCode=typeof error?.code==='string'&&/^[A-Z0-9_]{2,80}$/.test(error.code)?error.code:'CHAT_GENERATION_FAILED';saveUsage(controller.signal.aborted||entry.superseded?'cancelled':'failed');if(!controller.signal.aborted&&!entry.superseded){this.log('本轮回复失败：'+failureCode+'，请检查所选模型引擎、模型或连接。');await this.onebot.reply(event,'这次没能完成回复，请稍后再试。').catch(()=>{});}}
+        }catch(error){
+          const cancelled=controller.signal.aborted||entry.superseded;
+          if(modelStartedAt===null)timing.preparationMs??=Date.now()-dequeuedAt;
+          else timing.generationMs??=Date.now()-modelStartedAt;
+          if(!cancelled)failureCode=typeof error?.code==='string'&&/^[A-Z0-9_]{2,80}$/.test(error.code)?error.code:response?'CHAT_REPLY_PREPARATION_FAILED':modelStartedAt!==null?'CHAT_GENERATION_FAILED':'CHAT_CONTEXT_PREPARATION_FAILED';
+          saveUsage(cancelled?'cancelled':'failed');
+          if(!cancelled&&!entry.submitted){
+            this.log('本轮回复失败：'+failureCode+'。');
+            await this.onebot.reply(event,'这次没能完成回复，请稍后再试。',{beforeSend:()=>{
+              controller.signal.throwIfAborted();
+              const current=policyFor(this.config,r.scope);
+              if(entry.superseded||this.stopping||!current.enabled||current.personaId!==p.personaId||this.account&&this.account!==r.account)throw Error('回复提示已取消');
+            }}).catch(()=>{});
+          }
+        }
       };
       q.chain=q.chain.then(task).catch(()=>this.log('聊天任务失败')).finally(()=>{q.controllers.delete(controller);if(q.active===entry)q.active=null;this.total--;if(!q.controllers.size){this.queues.delete(r.scope);if(q.needsSummary)this.scheduleSummary(r.scope);}});
     }catch{this.log('消息处理未完成，未自动重试。');}

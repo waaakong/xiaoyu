@@ -1,6 +1,6 @@
 import http from 'node:http';
 
-export const usesCurrentNative=(config,client)=>config.mode==='hook'&&config.nativeAdapter==='xiaoyu-1'&&client.version==='4.2.0.13';
+export const usesCurrentNative=(config,client)=>config.mode==='hook'&&config.nativeAdapter==='xiaoyu-1'&&['4.2.0.13','4.2.0.53'].includes(client.version);
 
 export function nativePacket(peer,text,id){
   const target=Buffer.from(peer),body=Buffer.from(text);
@@ -29,9 +29,9 @@ export class WeChatNativeClient {
       });req.on('timeout',()=>req.destroy(Error('WECHAT_NATIVE_RESULT_UNKNOWN')));req.on('error',reject);req.end(body);
     });
   }
-  async verify({accountDirectory}){
+  async verify({accountDirectory,version='4.2.0.13'}){
     const health=await this.call('/health');
-    if(health.integration!=='XiaoyuNative-1'||health.version!=='4.2.0.13'||health.verified!==true||!Number.isSafeInteger(health.pid)||health.pid<=0||
+    if(health.integration!=='XiaoyuNative-1'||health.version!==version||!['4.2.0.13','4.2.0.53'].includes(version)||health.verified!==true||!Number.isSafeInteger(health.pid)||health.pid<=0||
        health.accountDirectory?.toLowerCase()!==accountDirectory.toLowerCase()||health.submissionLimit<=health.submissions)throw Error('WECHAT_NATIVE_IDENTITY_MISMATCH');
     return health;
   }

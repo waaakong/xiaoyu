@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 import uuid
 ROOT=Path(__file__).resolve().parents[1]
-BUILD=ROOT/'data/wechat-native-research/build-voice'
+BUILD=Path(os.environ.get('XIAOYU_VOICE_BUILD',ROOT/'data/wechat-native-research/build-voice'))
 spec=importlib.util.spec_from_file_location('loader',ROOT/'scripts/load-wechat-native.py')
 loader=importlib.util.module_from_spec(spec);spec.loader.exec_module(loader)
 TOKEN='b'*64

@@ -7,6 +7,24 @@ import {Codex} from '../src/codex.js';
 import {policyFor} from '../src/config.js';
 function temp(t){const d=fs.mkdtempSync(path.join(os.tmpdir(),'xy-engines-'));t.after(()=>fs.rmSync(d,{recursive:true,force:true}));return d;}
 
+test('DSH bridge records transport and response failures without confusing them with cancellation',async()=>{
+  const run=fetchImpl=>new DshClient(()=>({url:'http://127.0.0.1:11340',token:'test'}),{fetchImpl});
+  const disconnected=run(async()=>{throw new TypeError('fetch failed');});
+  await assert.rejects(disconnected.request('/chat',{}),{code:'DSH_BRIDGE_TRANSPORT'});
+  const malformed=run(async()=>new Response('<html>invalid</html>'));
+  await assert.rejects(malformed.request('/chat',{}),{code:'DSH_BRIDGE_INVALID_RESPONSE'});
+  const denied=run(async()=>new Response('',{status:403}));
+  await assert.rejects(denied.request('/chat',{}),{code:'DSH_BRIDGE_AUTH'});
+  const provider=run(async()=>Response.json({error:'provider failure',code:'QUOTA'},{status:400}));
+  await assert.rejects(provider.request('/chat',{}),{code:'QUOTA'});
+  const pending=run(async(_url,{signal})=>new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true})));
+  const keepAlive=setTimeout(()=>{},1000);
+  try{await assert.rejects(pending.request('/chat',{},{timeout:5}),{code:'DSH_BRIDGE_TIMEOUT'});}finally{clearTimeout(keepAlive);}
+  const controller=new AbortController(),cancelled=disconnected.request('/chat',{},{signal:controller.signal});
+  controller.abort();
+  await assert.rejects(cancelled,{name:'AbortError'});
+});
+
 test('DSH normalizes short conversational paragraphs before history and delivery while preserving metadata',async()=>{
   let calls=0;const memories=[{key:'饮料',value:'白茶'}],client=new DshClient(()=>({url:'http://127.0.0.1:11340',token:'test',model:'["p","m"]'}),{fetchImpl:async()=>{calls++;return Response.json({reply:'第一句\n\n第二句',memories,format:{mode:'text'}});}});client.closed=false;
   const r=await client.chat({text:'测试',history:[]});assert.equal(r.reply,'第一句\n第二句');assert.deepEqual(r.memories,memories);assert.equal(r.format.mode,'text');assert.equal(calls,1);

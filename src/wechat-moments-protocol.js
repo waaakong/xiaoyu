@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import {commentExtensions} from './moments-comment-media.js';
 
 export const MOMENTS_CORE_SHA='afe3d02c58bada3c35009c0cd58ee1f57b2a00fe53237d0dce649107fddb9a20';
 export const sha256=value=>crypto.createHash('sha256').update(value).digest('hex');
@@ -65,7 +66,6 @@ export function parseTimelineComments(timeline){
     const block=match[1],deleted=timelineTag(block,'b_deleted');
     if(deleted==='1')continue;
     const content=timelineTag(block,'content').trim();
-    if(!content)continue;
     const id=timelineTag(block,'comment_id').trim(),id64=timelineTag(block,'comment_64id').trim();
     const remoteId=id64&&id64!=='0'?id64:id;
     if(!remoteId||seen.has(remoteId))continue;
@@ -85,8 +85,8 @@ export function parseSnsObjectComments(buffer,maxBytes=65536){
  const rows=[],seen=new Set();for(const item of items){const c=readProto(item.value),one=(k,w)=>{const v=c.filter(f=>f.key===k&&f.wire===w);if(v.length>1)throw Error('评论身份字段重复');return v[0]?.value;},str=k=>one(k,2)?.toString('utf8')??'',number=k=>one(k,0)??0n;
   if(number(13)!==0n)continue;
   const legacy=number(7),id64=number(12),parentLegacy=number(8),parent64=number(11),remoteId=id64||legacy,parent=parent64||parentLegacy,username=str(1),nickname=str(2),content=str(5),recipient=str(9),seconds=number(6);
-  if(!content)continue;const key=remoteId.toString(),identityVerified=remoteId>0n&&legacy<=0xffffffffn&&parentLegacy<=0xffffffffn&&/^[-A-Za-z0-9_.]{1,160}$/.test(username)&&seconds>0n&&seconds<=0xffffffffn;
-  if(seen.has(key)&&remoteId)throw Error('动态评论ID重复');seen.add(key);rows.push({remoteId:remoteId?key:null,legacyId:legacy.toString(),id64:id64.toString(),parentLegacyId:parentLegacy.toString(),parentId64:parent64.toString(),username,nickname,author:nickname||username,content,createdAt:Number(seconds)*1000,parentCommentId:parent?parent.toString():null,recipient,source:Number(number(3)),type:Number(number(4)),isNotRichText:Number(number(10)),identityVerified,deleted:false});
+  const key=remoteId.toString(),identityVerified=remoteId>0n&&legacy<=0xffffffffn&&parentLegacy<=0xffffffffn&&/^[-A-Za-z0-9_.]{1,160}$/.test(username)&&seconds>0n&&seconds<=0xffffffffn;
+  if(seen.has(key)&&remoteId)throw Error('动态评论ID重复');seen.add(key);rows.push({remoteId:remoteId?key:null,legacyId:legacy.toString(),id64:id64.toString(),parentLegacyId:parentLegacy.toString(),parentId64:parent64.toString(),username,nickname,author:nickname||username,content,createdAt:Number(seconds)*1000,parentCommentId:parent?parent.toString():null,recipient,extensions:commentExtensions(c),source:Number(number(3)),type:Number(number(4)),isNotRichText:Number(number(10)),identityVerified,deleted:false});
  }
  const declared=fields.find(f=>f.key===10&&f.wire===0)?.value,returned=fields.find(f=>f.key===11&&f.wire===0)?.value;
  return {comments:rows,commentCount:declared===undefined?null:Number(declared),commentsComplete:declared===undefined?null:declared===BigInt(items.length),commentRowsPresent:items.length>0||declared!==undefined||returned!==undefined};

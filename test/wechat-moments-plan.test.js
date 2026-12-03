@@ -63,3 +63,50 @@ test('unknown plan result blocks another same-day send and generation',async()=>
  const s=new WeChatMoments(runtime,{now:()=>now,publishUi:async()=>{submitted++;return {submissionAttempted:true};}});
  try{s.configurePlan({enabled:true,scope:'wechat:wxid_test:private:friend',personaId:'p',startHour:9,endHour:22});s.generate=async()=>{generated++;store.db.prepare('INSERT INTO moments_drafts VALUES(?,?,?,?,?,?,?)').run('d','wxid_test','未知结果不重发','private','draft',now,now);return {id:'d'};};assert.equal((await s.runPlan()).status,'unknown');assert.equal((await s.runPlan()).skipped,true);assert.equal(generated,1);assert.equal(submitted,1);assert.equal(s.plan().lastStatus,'unknown');}finally{await s.close();store.close();fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('the scheduled job persists visual receipt and leaves native comment registration alone',async()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'moments-plan-album-'));
+  const store=new Store(':memory:');
+  const now=Date.parse('2026-12-02T15:15:10+08:00');
+  const account='wxid_test';
+  const events=[];
+  const runtime={platform:'wechat',store,manager:{dataDir:dir,diagnostics:{client:{version:'4.2.0.53'}},
+    config:{account,foregroundCompatibility:true}},notebook:{assert:()=>({persona:{text:'小鱼'}})}};
+  const service=new WeChatMoments(runtime,{now:()=>now,publishUi:async(_,req)=>{
+    assert.equal(req.privacy,'public');
+    await req.beforeCommit();
+    events.push('submit');
+    return {submissionAttempted:true};
+  }});
+  try{
+    service.configurePlan({enabled:true,scope:'wechat:wxid_test:private:friend',personaId:'p',
+      startHour:9,endHour:22,visibility:'public',autoIllustrate:false});
+    service.generate=async args=>{
+      assert.equal(args.maxChars,120);
+      service.db.prepare('INSERT INTO moments_drafts VALUES(?,?,?,?,?,?,?)')
+        .run('draft',account,'定时回执测试','public','draft',now,now);
+      return {id:'draft'};
+    };
+    service.comments.registerPost=()=>assert.fail('visual receipts have no native comment ID');
+    service.nativeComments.state.incompatible=true;
+    service.publisher.snapshot=async(req,{phase,account:verified})=>{
+      assert.equal(verified,account);
+      assert.equal(req.text,'定时回执测试');
+      events.push(phase);
+      const base={source:'wechat-own-album',account,observedAt:now,baseline:phase};
+      if(phase==='before')return {...base,firstMatches:false};
+      return {...base,firstMatches:true,detailVerified:true,privacy:'public',mediaCount:0,
+        publishedAt:Math.floor(now/60000)*60000};
+    };
+    const result=await service.runPlan();
+    assert.deepEqual(events,['before','submit','after']);
+    assert.equal(result.published,true);
+    assert.equal(result.receipt.objectId,null);
+    assert.equal(service.plan().lastStatus,'published');
+    assert.equal(service.publisher.jobs()[0].status,'published');
+  }finally{
+    await service.close();
+    store.close();
+    fs.rmSync(dir,{recursive:true,force:true});
+  }
+});

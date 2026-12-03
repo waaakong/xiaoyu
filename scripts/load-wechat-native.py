@@ -165,13 +165,13 @@ def main():
     protocol=manifest.get('nativeProtocol',1)
     if not args.stop and (protocol not in (1,2) or protocol==1 and args.media_mask):raise OSError('NATIVE_PROTOCOL_MISMATCH')
     source_name=manifest.get('sourceName','bridge.c')
-    if source_name not in ('bridge.c','media-bridge.c','mention-bridge.c'):raise OSError('NATIVE_SOURCE_INVALID')
+    if source_name not in ('bridge.c','media-bridge.c','mention-bridge.c','current-bridge.c'):raise OSError('NATIVE_SOURCE_INVALID')
     if not args.stop and fingerprint(ROOT/'integrations/wechat/native'/source_name)!=manifest['sourceSha256']:raise OSError('SOURCE_CHANGED_REBUILD_REQUIRED')
     process=k.OpenProcess(0x43a,False,pid)
     if not process:raise OSError('WECHAT_NATIVE_ACCESS_DENIED')
     try:
         path=c.create_unicode_buffer(32768);length=w.DWORD(len(path))
-        if not k.QueryFullProcessImageNameW(process,0,path,c.byref(length)) or Path(path.value)!=EXE or fingerprint(EXE)!=EXE_SHA:
+        if not k.QueryFullProcessImageNameW(process,0,path,c.byref(length)) or Path(path.value)!=EXE or fingerprint(EXE)!=(('5c2ed2f6894f0477d4e5eb887773f16f524507cf3dff2275b2c57ab5a9867cad') if manifest.get('version')=='4.2.0.53' else EXE_SHA):
             raise OSError('CLIENT_IDENTITY_MISMATCH')
         rows=modules(pid)
         cores=[row for row in rows if row['name'].lower()=='weixin.dll']

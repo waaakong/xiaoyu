@@ -1,0 +1,15 @@
+"""Build the exact-file 4.2.0.53 daily candidate and mock. Never load or register."""
+import sys,importlib.util,json,hashlib,subprocess,os
+from pathlib import Path
+root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'data/wechat-analysis-libs'));spec=importlib.util.spec_from_file_location('analysis',root/'scripts/wechat-native-analyze.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+core=m.Image('C:/Program Files/Tencent/Weixin/4.2.0.53/Weixin.dll');
+if core.summary()['sha256']!='ac6b174d98ee1b69e95c99a7a39c3197c8c167b7c6d32f5b72c7a7659c104825':raise SystemExit('Exact core fingerprint mismatch; no build')
+out=root/'data/wechat-native-research/build-42053';out.mkdir(parents=True,exist_ok=True)
+constants={'XY_IMAGE_SIZE':204644352,'XY_ALLOCATE':0x776931c,'XY_FACTORY':0x7022b0,'XY_PARAMS':0xf590,'XY_SEND':0x196d290,'XY_VECTOR_VTABLE':0x93dffb8,'XY_FILE_FACTORY':0x1cc9160,'XY_FILE_OWNER':0x93afb78,'XY_FILE_BODY':0x93afc08,'XY_EMOJI_FACTORY':0x1b59990,'XY_EMOJI_OWNER':0x93afdf8,'XY_EMOJI_BODY':0x93afe88}
+points=[0x776931c,0x7022b0,0x775600,0xf590,0x196d290,0x93dffb8,0x3d6fad6,0x1cc9160,0x1a0d3e0,0x1b59990,0x1b67e30,0x1cc87bd]
+header='\n'.join('#define '+k+' '+str(v) for k,v in constants.items())+'\nstatic const struct {unsigned rva,size;unsigned char bytes[32];} checks[]={\n'+''.join('{'+str(r)+',32,{'+','.join(str(x) for x in core.read(r,32))+'}},\n' for r in points)+'};\n';(out/'profile.h').write_text(header)
+source=(root/'integrations/wechat/native/current-bridge.c').read_text();
+compiler=root/'data/native-toolchain/zig-x86_64-windows-0.15.2/zig.exe';temp=out/'tmp';temp.mkdir(exist_ok=True);env=dict(os.environ,TEMP=str(temp),TMP=str(temp),TMPDIR=str(temp),ZIG_GLOBAL_CACHE_DIR=str(root/'data/wechat-upgrade-research/4.2.0.53/media-candidate/cache'),ZIG_LOCAL_CACHE_DIR=str(out/'local-cache'))
+for mock in [True,False]:
+ dll=out/('XiaoyuWechatMock.dll' if mock else 'XiaoyuWechatNative.dll');subprocess.run([str(compiler),'cc','-shared','-O2','-fms-extensions',*(['-DXY_OFFLINE_TEST'] if mock else []),'-target','x86_64-windows-gnu','-I',str(out),str(root/'integrations/wechat/native/current-bridge.c'),'-lws2_32','-lbcrypt','-o',str(dll)],check=True,env=env,capture_output=True)
+manifest={'version':'4.2.0.53','coreSha256':core.summary()['sha256'],'dllSha256':hashlib.sha256((out/'XiaoyuWechatNative.dll').read_bytes()).hexdigest(),'sourceSha256':hashlib.sha256((root/'integrations/wechat/native/current-bridge.c').read_bytes()).hexdigest(),'loaded':False,'abiValidated':False,'status':'offline-built-unvalidated','sourceName':'current-bridge.c','maxSubmissions':100000,'nativeProtocol':2,'mediaMask':3,'target':'filehelper','registered':False};(out/'manifest.json').write_text(json.dumps(manifest,indent=2));manifest['nativeProtocol']=2;manifest['checks']=[{'rva':hex(r),'bytes':core.read(r,32).hex()} for r in points];manifest['registrationRequiresLiveAcceptance']=True;(out/'manifest.json').write_text(json.dumps(manifest,indent=2));print(json.dumps({k:v for k,v in manifest.items() if k!='checks'}))

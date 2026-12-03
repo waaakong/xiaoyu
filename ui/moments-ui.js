@@ -1,7 +1,7 @@
 import {momentSections,pageRows,confirmMoment,syncMomentComments,commentSyncNotice} from './moments-workflow-ui.js';
 export function installMoments({api,node,button,edit,notice,viewText,showPage,getCatalog}){
-  const entry=button('微信朋友圈',()=>showPage('moments',load));entry.dataset.page='moments';entry.dataset.title='微信朋友圈';document.querySelector('nav').append(entry);
-  const page=node('section','page companion-page moments-page');page.id='moments';page.hidden=true;document.querySelector('main').append(page);
+  const entry=button('微信朋友圈',async()=>{if(await showPage('moments'))await load();});entry.dataset.page='moments';entry.dataset.title='微信朋友圈';document.querySelector('nav').append(entry);
+  const page=node('section','page companion-page moments-page');page.id='moments';page.hidden=true;page.append(node('h1','','微信朋友圈'),node('p','footnote','正在读取本地草稿与记录…'));document.querySelector('main').append(page);
   const card=(title,copy)=>{const e=node('article','cognition-panel companion-card');e.append(node('h2','',title));if(copy)e.append(node('p','',copy));return e;};
   const actions=()=>node('div','actions');
   let activeSection='compose',commentPage=0,commentFilter='all',currentData=null,currentConnection=null;
@@ -18,7 +18,16 @@ export function installMoments({api,node,button,edit,notice,viewText,showPage,ge
   const reviewTime=value=>{const d=new Date(Number(value));return Number.isFinite(d.getTime())?d.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'时间未知';};
   const reviewAccount=account=>String(account||'微信').replace(/^(wxid_.{4}).+$/,'$1…');
   const reviewResult=op=>{try{return JSON.parse(op?.result||'')}catch{return null}};
-  async function copyText(text){try{await navigator.clipboard.writeText(text);}catch{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();document.execCommand('copy');area.remove();}notice('正文已复制');}
+  async function copyText(text){
+    try{await navigator.clipboard.writeText(text);}
+    catch{
+      const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();
+      try{if(!document.execCommand('copy'))throw Error('复制失败');}
+      catch{viewText('请手动复制朋友圈正文',text);return;}
+      finally{area.remove();}
+    }
+    notice('正文已复制');
+  }
   async function removeDraft(d,btn){if(btn.dataset.armed!=='1'){btn.dataset.armed='1';btn.textContent='再点一次删除';setTimeout(()=>{if(document.body.contains(btn)){btn.dataset.armed='0';btn.textContent='删除草稿';}},4000);return;}try{btn.disabled=true;await api('wechat/moments/remove',{id:d.id});notice('已删除待审核草稿');await load();}catch(e){btn.disabled=false;btn.dataset.armed='0';btn.textContent='删除草稿';notice(e.message,true);}}
   function savedDraft(account){try{return JSON.parse(localStorage.getItem(storageKey(account))||'{}')}catch{return{}}}
   function ensureCompose(account){
@@ -48,7 +57,7 @@ export function installMoments({api,node,button,edit,notice,viewText,showPage,ge
       const d=await api('wechat/moments');if(seq!==sequence||!isCurrent())return false;
       if(lastResult&&lastResult.account!==d.account)lastResult=null;
       render(d,connection);return true;
-    }catch(e){notice(e.message,true);return false;}
+    }catch(e){if(seq===sequence&&isCurrent()){if(!currentData)page.replaceChildren(node('h1','','微信朋友圈'),node('p','footnote',e.message),button('重新读取',()=>load(),'quiet'));notice(e.message,true);}return false;}
   }
   const refresh=()=>load();
   function openPlan(plan={}){
@@ -99,6 +108,7 @@ export function installMoments({api,node,button,edit,notice,viewText,showPage,ge
   }
   function buildCompose(data,connection,canPublish){
     ensureCompose(data.account);
+    const useSeparateWindow=(data.comments?.transport?.clientVersion??connection?.expectedVersion)==='4.2.0.53';
     const section=node('section','moment-compose');
     const editor=node('div','moment-editor-card');
     const head=node('div','moment-compose-head');
@@ -109,7 +119,11 @@ export function installMoments({api,node,button,edit,notice,viewText,showPage,ge
     headTools.append(node('span','moment-badge '+(canPublish?'ready':'blocked'),canPublish?'界面自动化已就绪':'界面自动化未就绪'),button('草稿箱 '+drafts,()=>document.querySelector('.moment-review')?.scrollIntoView({behavior:'smooth',block:'start'}),'quiet'));
     head.append(title,headTools);
     editor.append(head);
-    if(!canPublish){
+    if(useSeparateWindow){
+      const warning=node('div','moment-warning');
+      warning.append(node('span','','独立窗口支持 120 字以内的正文和一张静态图。若无法打开，请在微信朋友圈点右上角的双窗口图标，再回到小鱼演练或发布。'));
+      editor.append(warning);
+    }else if(!canPublish){
       const warning=node('div','moment-warning');
       warning.append(node('span','','需要先开启微信控件适配，才能用界面发布。'),button('前往微信接入',()=>showPage('wechatConnection'),'quiet'));
       editor.append(warning);
@@ -149,8 +163,13 @@ export function installMoments({api,node,button,edit,notice,viewText,showPage,ge
     const footer=node('div','moment-actions');
     const publishButton=button('发布到朋友圈',()=>submit(true),'primary');
     const dryButton=button('先演练，不发布',()=>submit(false),'secondary');
+    const copyButton=button('复制正文到独立朋友圈',()=>copyText(compose.text),'primary');
     const clearButton=button('清空',()=>{if(!confirm2())return;compose.draftId=null;compose.text='';compose.media=[];compose.publish=false;clearSaved(composeAccount);textarea.value='';checkbox.checked=false;sync(true);},'quiet');
-    const saveButton=button('保存草稿',async()=>{try{const result=await api('wechat/moments/composition/save',{draftId:compose.draftId??undefined,text:compose.text,media:compose.media.map(m=>m.path),privacy:compose.privacy});compose.draftId=result.id;persist();notice('草稿已保存，未操作微信');await load();}catch(e){notice(e.message,true);}},'secondary');footer.append(publishButton,saveButton,dryButton,clearButton);editor.append(footer);
+    const saveButton=button('保存草稿',async()=>{try{const result=await api('wechat/moments/composition/save',{draftId:compose.draftId??undefined,text:compose.text,media:compose.media.map(m=>m.path),privacy:compose.privacy});compose.draftId=result.id;persist();notice('草稿已保存，未操作微信');await load();}catch(e){notice(e.message,true);}},'secondary');
+    footer.append(publishButton,saveButton,dryButton);
+    if(useSeparateWindow)footer.append(copyButton);
+    footer.append(clearButton);
+    editor.append(footer);
     const status=node('p','moment-publish-hint');editor.append(status);
     const resultSlot=node('div','moment-result-slot');editor.append(resultSlot);
     const preview=node('aside','moment-preview');
@@ -170,10 +189,13 @@ export function installMoments({api,node,button,edit,notice,viewText,showPage,ge
       const has=!!compose.text.trim()||compose.media.length>0;
       previewText.textContent=compose.text.trim()||'这一刻的想法…';previewText.classList.toggle('empty',!compose.text.trim());previewMedia.hidden=!compose.media.length;previewFoot.querySelector('.moment-preview-count').textContent=mediaLabel(compose.media);
       if(media)paintMedia();
-      publishButton.disabled=!canPublish||!has||sending;
-      dryButton.disabled=!canPublish||!has||sending;clearButton.disabled=sending;saveButton.disabled=!has||sending;
+      const supported=!useSeparateWindow||!!compose.text.trim()&&compose.text.trim().length<=120&&
+        compose.media.length<=1&&compose.media.every(item=>item.kind==='image');
+      publishButton.disabled=!supported||!canPublish||!has||sending;
+      copyButton.disabled=!compose.text.trim()||sending;
+      dryButton.disabled=!supported||!canPublish||!has||sending;clearButton.disabled=sending;saveButton.disabled=!has||sending;
       publishButton.textContent=sending?'正在处理…':'审核并发布';
-      status.textContent=!canPublish?'界面自动化未就绪，先完成微信接入与控件适配。':!has?'填写正文，或加入图片 / 视频。':compose.publish?'将真实发布到微信朋友圈；不会暂停微信收发，但微信窗口会短暂切到前台。':'先保存草稿，或审核完整内容后确认发布；也可只准备演练。';
+      status.textContent=!canPublish?'界面自动化未就绪，先完成微信接入与控件适配。':!has?'填写正文，或加入图片 / 视频。':!supported?'这份草稿超出当前微信自动适配范围，可保存草稿并使用微信独立窗口。':useSeparateWindow?'发表前会回读正文、配图和可见范围。建议先演练，演练结束后回到朋友圈。':compose.publish?'将真实发布到微信朋友圈；不会暂停微信收发，但微信窗口会短暂切到前台。':'先保存草稿，或审核完整内容后确认发布；也可只准备演练。';
     }
     function paintMedia(){
       grid.replaceChildren();
@@ -380,27 +402,36 @@ export function installMoments({api,node,button,edit,notice,viewText,showPage,ge
     const head=node('div','moment-comments-head'),intro=node('div');
     intro.append(node('p','moment-eyebrow','COMMENTS'),node('h2','','朋友圈评论'),node('p','moment-review-sub','只处理本人动态；准确区分待处理、提交和真实送达。'));
     head.append(intro,node('span','moment-badge '+(p.enabled?'ready':'idle'),p.enabled?'自动回复策略已开启':'自动回复已关闭'));section.append(head);
+    section.append(node('p','footnote','评论媒体：'+(data?.mediaCapabilities?.send?.image?'图片发送已核验':'图片/表情发送待核验')+'；内置文字表情沿用文字通道。'));
     section.append(node('p','footnote',transport.ready?'原生评论通道已核验':transport.reason??'原生评论发送尚未核验，当前不会自动发出评论'));
-    if(transport.build){const nativeTools=node('div','moment-comment-tools');nativeTools.append(button(transport.connected?'重新核对组件':'加载原生评论组件',()=>edit('加载常驻原生评论组件',[{name:'confirm',label:'我确认加载此已列出哈希的组件；自动回复需另行开启',type:'checkbox',value:false},{name:'autoConnect',label:'今后同账号、同哈希组件随微信连接自动恢复',type:'checkbox',value:true}],async v=>{if(!v.confirm)throw Error('请先确认组件');await api('wechat/moments/native/enable',{confirmHash:transport.build.dllSha256,autoConnect:!!v.autoConnect});await refresh();notice('组件已连接，自动回复保持关闭。请先核验一条回复，再配置范围。');},'微信4.2.0.13 · SHA256 '+transport.build.dllSha256+'。组件可能使微信异常；只复用已确认的相同文件，更新后需重新核验。','确认加载组件'),'secondary'),button('检测组件状态',async()=>{await api('wechat/moments/native/refresh',{});await refresh();},'quiet'));section.append(nativeTools);}
+    if(transport.build){const nativeTools=node('div','moment-comment-tools');nativeTools.append(button(transport.connected?'重新核对组件':'加载原生评论组件',()=>edit('加载常驻原生评论组件',[{name:'confirm',label:'我确认加载此已列出哈希的组件；自动回复需另行开启',type:'checkbox',value:false},{name:'autoConnect',label:'今后同账号、同哈希组件随微信连接自动恢复',type:'checkbox',value:true}],async v=>{if(!v.confirm)throw Error('请先确认组件');await api('wechat/moments/native/enable',{confirmHash:transport.build.dllSha256,autoConnect:!!v.autoConnect});await refresh();notice('组件已连接，自动回复保持关闭。请先核验一条回复，再配置范围。');},'微信4.2.0.13 · SHA256 '+transport.build.dllSha256+'。组件可能使微信异常；只复用已确认的相同文件，更新后需重新核验。','确认加载组件'),'secondary'));section.append(nativeTools);}
     if(transport.canValidate)section.append(node('p','footnote','当前组件尚未完成真实回复验收。同步后可选择一条评论，核验正文并发送一次；此操作会公开回复，不会开启后台自动回复。'));
     if(p.migrationNotice)section.append(node('p','footnote',p.migrationNotice));
     const stats=node('div','moment-comment-stats');for(const [label,value]of [['动态',counts.posts??0],['评论',counts.comments??0],['待处理',counts.pending??0],['结果未知',counts.unknown??0],['模型调用',data?.usage?.calls??0],['预算Token',data?.usage?.tokens??0]])stats.append(node('span','',label+' '+value));
     if(p.lastSyncAt)stats.append(node('span','','上次同步 '+reviewTime(p.lastSyncAt)));if(p.lastError)stats.append(node('span','moment-comment-error',p.lastError));section.append(stats);if(p.lastSyncInfo){const x=p.lastSyncInfo;section.append(node('p','footnote','本轮详情补查 '+x.detailReads+' 条 · 待补查 '+Math.max(x.deferredDetails??0,x.unresolvedPosts??0)+' 条 · 完整性未确认 '+(x.incompletePosts??0)+' 条'+(x.historyPending?' · 历史分页尚未结束':'')));}
-    const tools=node('div','moment-comment-tools');tools.append(button('立即同步',async()=>{const r=await syncMomentComments(api);await refresh();notice(commentSyncNotice(r));},'primary'),button('回复设置',()=>openCommentPolicy(data),'secondary'));section.append(tools);
+    const tools=node('div','moment-comment-tools');
+    const sync=button('立即同步',async()=>{const r=await syncMomentComments(api);await refresh();notice(commentSyncNotice(r));},'primary');
+    sync.disabled=transport.canRead!==true;
+    tools.append(sync,button('检测组件状态',async()=>{await api('wechat/moments/native/refresh',{});await refresh();},'quiet'),button('回复设置',()=>openCommentPolicy(data),'secondary'));section.append(tools);
     const posts=node('details');posts.append(node('summary','','逐条动态的范围与人格'));
     for(const post of data?.posts??[]){const row=node('div','moment-comment');row.append(node('p','',String(post.text||'媒体动态').slice(0,100)),node('small','',post.objectId?'对象 '+post.objectId:'仅界面观察 · 缺少稳定ID'));
       row.append(button('设置范围和人格',()=>edit('动态评论策略',[{name:'enabled',label:'允许此动态自动回复',type:'checkbox',value:!!post.autoReply},{name:'personaId',label:'绑定人格',type:'select',options:(getCatalog()?.personas??[]).map(p=>[p.id,p.name]),value:post.personaId??'',required:true}],async v=>{await api('wechat/moments/comments/post-policy',{postId:post.id,...v});await refresh();},'首次开启此动态会忽略已有评论。'),'quiet'));posts.append(row);
     }section.append(posts);
-    const list=node('div','moment-comment-list'),filter=node('select');filter.setAttribute('aria-label','筛选评论状态');for(const [value,label]of [['all','全部评论'],['pending','待处理'],['unknown','结果未知'],['delivered','已送达'],['unverified','身份未核验']]){const o=node('option','',label);o.value=value;filter.append(o);}section.append(filter,list);
+    const list=node('div','moment-comment-list'),filter=node('select');filter.setAttribute('aria-label','筛选评论状态');for(const [value,label]of [['all','全部评论'],['pending','待处理'],['unknown','结果未知'],['delivered','已送达'],['unverified','身份未核验'],['needs-reply','需要回复'],['no-reply','无需回复'],['unjudged','待判断']]){const o=node('option','',label);o.value=value;filter.append(o);}section.append(filter,list);
     const labels={new:'待处理',unverified:'身份未核验',ignored:'已忽略',queued:'排队',generating:'生成中',ready:'待提交',sending:'提交中',delivered:'已核验送达',failed:'未提交失败',unknown:'结果未知，禁止重发'};
     const pager=node('div','moment-pager');section.append(pager);filter.value=commentFilter;
     let nextOffset=data?.pagination?.nextOffset??null;const more=button('加载更早评论',async()=>{const r=await api('wechat/moments/comments?offset='+nextOffset+'&limit=200'),ids=new Set((data.comments??[]).map(c=>c.id));data.comments.push(...r.comments.filter(c=>!ids.has(c.id)));nextOffset=r.pagination?.nextOffset??null;more.hidden=nextOffset==null;paint();notice('已载入 '+data.comments.length+' / '+r.pagination.total+' 条评论');},'secondary');more.hidden=nextOffset==null;section.append(more);
     if(data?.pagination&&data.pagination.total>(data.comments?.length??0))section.append(node('p','footnote','数据库已同步 '+data.pagination.total+' 条评论；下方可继续加载更早记录。'));
-    const paint=()=>{list.replaceChildren();const filtered=(data?.comments??[]).filter(c=>{const status=c.replyStatus??c.status;return filter.value==='all'||(filter.value==='pending'?['new','queued','generating','ready'].includes(status):filter.value===status);}),pagination=pageRows(filtered,commentPage,20);commentPage=pagination.page;pager.replaceChildren();const prev=button('上一页',()=>{commentPage--;paint();},'quiet'),next=button('下一页',()=>{commentPage++;paint();},'quiet');prev.disabled=commentPage===0;next.disabled=commentPage>=pagination.pages-1;pager.append(prev,node('span','','第 '+(commentPage+1)+' / '+pagination.pages+' 页 · 共 '+pagination.total+' 条'),next);for(const c of pagination.rows){const status=c.replyStatus??c.status;
+    const paint=()=>{list.replaceChildren();const filtered=(data?.comments??[]).filter(c=>{const status=c.replyStatus??c.status;return (filter.value==='needs-reply'?c.decision==='reply':filter.value==='no-reply'?c.decision==='skip':filter.value==='unjudged'?!c.decision&&c.direction!=='self':false)||filter.value==='all'||(filter.value==='pending'?['new','queued','generating','ready'].includes(status):filter.value===status);}),pagination=pageRows(filtered,commentPage,20);commentPage=pagination.page;pager.replaceChildren();const prev=button('上一页',()=>{commentPage--;paint();},'quiet'),next=button('下一页',()=>{commentPage++;paint();},'quiet');prev.disabled=commentPage===0;next.disabled=commentPage>=pagination.pages-1;pager.append(prev,node('span','','第 '+(commentPage+1)+' / '+pagination.pages+' 页 · 共 '+pagination.total+' 条'),next);for(const c of pagination.rows){const status=c.replyStatus??c.status;
       const row=node('article','moment-comment'),top=node('div','moment-comment-head');top.append(node('strong','',c.author||'访客'),node('span','',labels[status]??status));row.append(top,node('p','moment-comment-text',c.content),node('p','moment-comment-post','原帖：'+String(c.postText??'').slice(0,100)));
+      row.append(node('p','moment-comment-post','回复对象：'+(c.recipientName||(c.recipient?c.recipient:c.parentAuthor||(c.parentCommentId?'原评论待确认':'动态作者')))),node('small','',(c.direction==='self'?'角色自身 · 无需回复':c.decision==='reply'?'需要回复':c.decision==='skip'?'无需回复':'待判断')+(c.decisionReason?' · '+c.decisionReason:'')));
+      if(c.mediaStatus&&c.mediaStatus!=='none')row.append(node('small','',({pending:'评论媒体待读取',ready:'已读取实际画面',unread:'媒体未读 · 不会编造图片内容'})[c.mediaStatus]??c.mediaStatus),node('small','',c.mediaReason??''));
       if(c.replyText)row.append(node('p','moment-comment-reply','小鱼：'+c.replyText));if(c.replyError)row.append(node('small','',c.replyError));
       const acts=actions();
-      if((!c.replyStatus||c.replyStatus==='failed')&&c.identityVerified&&c.direction!=='self'){acts.append(button('生成建议',async()=>{const result=await api('wechat/moments/comments/reply-preview',{commentId:c.id});viewText('未发送的建议回复',result.text);await refresh();},'quiet'));
+      if(c.identityVerified&&c.direction!=='self')acts.append(button('准备图片/表情评论',()=>edit('本地媒体评论草稿',[{name:'assetId',label:'选一张已启用图库素材',type:'select',required:true,options:(getCatalog()?.assets??[]).map(a=>[a.id,a.name])},{name:'text',label:'附加文字（可留空，只用表情或图片）',type:'textarea',max:80}],async v=>{const r=await api('wechat/moments/comments/media-draft',{commentId:c.id,...v}),d=node('dialog','moment-media-dialog');d.append(node('h3','','本地媒体评论草稿'),node('p','',r.reason));for(const input of r.images){const img=node('img','');img.alt='待核验通道的评论素材预览';img.src=input.url;d.append(img);}d.append(button('关闭',()=>{d.close();d.remove();},'quiet'));d.addEventListener('cancel',()=>d.remove(),{once:true});document.body.append(d);d.showModal();},'当前只保存预览，不上传、不发表评论。媒体评论通道待单独核验。'),'quiet'));
+      if(c.media?.items?.length)acts.append(button('查看评论媒体',async()=>{const r=await api('wechat/moments/comments/media-preview',{commentId:c.id}),d=node('dialog','moment-media-dialog');d.append(node('h3','','当前评论的实际画面'));for(const input of r.images){if(!/^data:image\/(?:png|jpeg);base64,/.test(input.url))continue;const img=node('img','');img.alt='当前评论图片或表情采样画面';img.src=input.url;d.append(img);}d.append(button('关闭',()=>{d.close();d.remove();},'quiet'));d.addEventListener('cancel',()=>d.remove(),{once:true});document.body.append(d);d.showModal();},'quiet'));
+      if(c.direction!=='self'&&(!c.replyStatus||c.replyStatus==='ignored'))for(const [decision,title]of [['reply','标记需要回复'],['skip','标记无需回复'],['auto','清除人工标记']])acts.append(button(title,async()=>{await api('wechat/moments/comments/decision',{commentId:c.id,decision});await refresh();notice('已更新本地判断，不会自动补发历史评论；可用审核并回复手动处理。');},'quiet'));
+      if((!c.replyStatus||['failed','ignored'].includes(c.replyStatus))&&c.identityVerified&&c.direction!=='self'){acts.append(button('生成建议',async()=>{const result=await api('wechat/moments/comments/reply-preview',{commentId:c.id});viewText('未发送的建议回复',result.text);await refresh();},'quiet'));
         const send=button(transport.canValidate?'核验此回复通道':'审核并回复',()=>edit('确认回复这条评论',[{name:'text',label:'公开回复正文（最多80字）',type:'textarea',rows:3,max:80,required:true}],async v=>{const result=await api(transport.canValidate?'wechat/moments/comments/validate':'wechat/moments/comments/reply',{commentId:c.id,text:v.text,confirm:true});await refresh();notice(result.status==='delivered'?'已核验送达':'结果未知，只能查询原回执');},'将回复此本人动态下的指定评论：'+c.content,'确认发送回复'),'quiet');send.disabled=!transport.ready&&!transport.canValidate;acts.append(send);
       }
       if(status==='unknown')acts.append(button('只查原回执',async()=>{const result=await api('wechat/moments/comments/reconcile',{commentId:c.id});await refresh();notice(result.status==='delivered'?'已核验送达':'仍未确认，不会重发');},'quiet'));
@@ -419,9 +450,13 @@ export function installMoments({api,node,button,edit,notice,viewText,showPage,ge
     const panels=momentSections(page,activeSection,id=>{activeSection=id;});
     panels.compose.append(buildCompose(data,connection,canPublish),buildReview(data));
     const plan=data.plan??{},planCard=node('article','moment-plan');
-    const planHead=node('div','moment-plan-head');planHead.append(node('div','', ''),node('span','moment-badge '+(plan.enabled?'ready':'idle'),plan.enabled?'已开启':'未开启'));
+    const albumReceipt=(data.comments?.transport?.clientVersion??connection?.expectedVersion)==='4.2.0.53';
+    const planBlocked=plan.enabled&&data.comments?.transport?.incompatible===true&&!albumReceipt;
+    const planHead=node('div','moment-plan-head');planHead.append(node('div','', ''),node('span','moment-badge '+(planBlocked?'warn':plan.enabled?'ready':'idle'),planBlocked?'已开启 · 等待回执适配':plan.enabled?'已开启':'未开启'));
     planHead.firstChild.append(node('h3','','每日随机朋友圈'),node('p','',plan.enabled?'每天 '+String(plan.startHour).padStart(2,'0')+':00–'+String(plan.endHour).padStart(2,'0')+':00 随机一条 · '+(plan.visibility==='public'?'公开':'私密'):'每天在设定的时间窗口里随机发一条，默认关闭。'));
     planCard.append(planHead);
+    if(planBlocked)planCard.append(node('p','footnote','当前微信缺少自动核验朋友圈回执的通道，定时任务会保留草稿。'));
+    if(albumReceipt)planCard.append(node('p','footnote','定时发布通过独立朋友圈的本人相册核对回执。支持纯文字和公开单图，无法核验时保留原任务。'));
     planCard.append(node('p','footnote','到点直接发布，不暂停微信收发；会按设置从朋友圈图库自动配图，微信窗口会短暂切到前台。'));
     if(plan.enabled&&plan.nextAt)planCard.append(node('p','footnote','下一次：'+new Date(plan.nextAt).toLocaleString()));
     if(plan.lastStatus==='published'&&plan.lastAt)planCard.append(node('p','footnote','上次发布：'+new Date(plan.lastAt).toLocaleString()));

@@ -1,5 +1,14 @@
 import {animateSubview} from './page-navigation.js';
 // Connection and capability state comes from the current WeChat runtime.
+export function resolveWeChatStep({connected=false,running=false,stored=null}={}){
+  const online=connected||running,value=Number(stored);
+  if(online)return 4;
+  return Number.isInteger(value)&&value>=0&&value<=4?value:0;
+}
+export function clientSwitchPlan({running=false,current='',target=''}={}){
+  if(String(current).toLowerCase()===String(target).toLowerCase())return ['keep'];
+  return running?['stop','use-system']:['use-system'];
+}
 export async function renderWeChatSetup({container,api,node,button,edit,notice,refresh,showChats}){
   const w=await api('wechat');
   const native=w.config.mode==='hook'&&w.config.nativeAdapter==='xiaoyu-1';
@@ -8,8 +17,15 @@ export async function renderWeChatSetup({container,api,node,button,edit,notice,r
   client.append(node('p','',w.config.executable),button('检测系统微信',async()=>{
     const result=await api('wechat/detect',{});
     if(!result.clients.length)throw Error('未检测到微信，请先正常启动系统微信');
-    edit('选择当前系统微信',[{name:'executable',label:'检测到的客户端',type:'select',value:'',required:true,options:[['','请选择客户端'],...result.clients.map(c=>[c.executable,(c.version??'未知版本')+' · '+(c.signatureValid?'签名有效':'未核验')+' · '+c.executable])]}],async v=>{await api('wechat/use-system',v);await refresh();},'保存前备份原微信连接配置。不会切换QQ，不会退出或降级微信。');
+    edit('选择当前系统微信',[{name:'executable',label:'检测到的客户端',type:'select',value:'',required:true,options:[['','请选择客户端'],...result.clients.map(c=>[c.executable,(c.version??'未知版本')+' · '+(c.signatureValid?'签名有效':'未核验')+' · '+c.executable])]}],async v=>{
+      const plan=clientSwitchPlan({running:w.running,current:w.config.executable,target:v.executable});
+      if(plan[0]==='keep'){notice('当前已使用这个微信客户端，无需切换');return;}
+      if(plan.includes('stop'))await api('wechat/stop',{});
+      await api('wechat/use-system',v);
+      await refresh();
+    },'保存前备份原微信连接配置。切换客户端会先停止当前微信接入，不会停止QQ，不会退出或降级微信。');
   }),button('检查读取与版本',async()=>{await api('wechat/diagnose',{});await refresh();},'quiet'),button('只检查前台控件',async()=>{await api('wechat/foreground-probe',{});await refresh();},'quiet'));
+  if(w.running)client.append(button('停止微信接入',async()=>{await api('wechat/stop',{});notice('已停止微信接入，可以重新检测或切换客户端');await refresh();},'quiet'));
   for(const stage of w.diagnostics?.stages??[]){client.append(node('p','footnote',`${stage.id} · ${stage.state}：${stage.message}`));}
   const account=section('本人账号与读取','必须使用当前本人账号的数据目录；历史目录存在不代表已登录。读取密钥只在本机保存。');
   account.append(node('p','',w.backend?.message??'尚未连接读取账号'),button('检查读取运行环境',async()=>{await api('wechat/environment',{});await refresh();},'quiet'),button('发现本机数据目录',async()=>{
@@ -41,7 +57,7 @@ function arrangeWeChatSteps({container,w,client,account,run,advanced,node,button
   const start=Array.from(run.querySelectorAll('button')).find(b=>b.textContent==='核验并启动'),stop=Array.from(run.querySelectorAll('button')).find(b=>b.textContent==='停止微信接入');if(start){start.disabled=w.running;operating.append(start);}if(stop){stop.disabled=!w.running;operating.append(stop);}operating.append(node('p','footnote',w.error|| (w.connected?`当前读取、实时身份和${native?'原生发送':'前台控件'}已连接；每条消息另行核对目标及投递回执。`:'先完成读取与发送检查，再开始处理已授权的新消息。')));
   const labels=['检测微信','账号与读取','验证发送','授权聊天','开始运行'],pages=[client,account,run,auth,operating],stepper=node('nav','wechat-stepper');stepper.setAttribute('aria-label','微信配置步骤');
   const layout=node('div','wechat-step-layout'),body=node('div'),help=node('article','cognition-panel wechat-help');help.append(node('h2','','当前一步，需要什么？'));const copy=node('p'),next=button('下一步 →',()=>select(Math.min(4,active+1)),'secondary');help.append(copy,next);pages.forEach(p=>body.append(p));layout.append(body,help);container.insertBefore(stepper,advanced);container.insertBefore(layout,advanced);advanced.classList.add('wechat-advanced');
-  let active=Number(sessionStorage.getItem('xyWechatStep')??(w.connected?4:w.config.account?2:0));if(!Number.isInteger(active)||active<0||active>4)active=0;
+  let active=resolveWeChatStep({connected:w.connected,running:w.running,stored:sessionStorage.getItem('xyWechatStep')});
   const descriptions=['保持当前系统微信正常登录。检测版本、架构与腾讯签名，不启动旧版客户端。','核对本人数据目录。实时登录账号与读取目录一致，才允许处理聊天。',native?'原生发送不切换窗口。精确核验版本、账号、目标和独立投递回执；媒体能力逐项验收后开放。':'前台模式会短暂切换微信窗口。有未发送草稿、同名目标或焦点变化时停止发送；提交与投递分别记录。','这里的授权只作用于微信。查看 QQ 和微信的数据平台切换，不会停止另一平台。','开始后只处理新的已授权消息。不补答旧消息；投递未知时不会自动重发。'];
   const buttons=labels.map((label,i)=>{const b=button('',()=>select(i),'quiet');b.append(node('strong','',String(i+1).padStart(2,'0')),node('span','',label));stepper.append(b);return b;});
   function select(i){active=i;sessionStorage.setItem('xyWechatStep',String(i));pages.forEach((p,n)=>p.hidden=n!==i);buttons.forEach((b,n)=>{b.classList.toggle('selected',n===i);b.setAttribute('aria-current',n===i?'step':'false');});copy.textContent=descriptions[i];next.hidden=i===4;animateSubview(pages[i]);}select(active);

@@ -7,7 +7,26 @@ import {naturalChatText} from './chat-rhythm.js';
 export function loopback(value){const u=new URL(value);if(u.protocol!=='http:'||u.hostname!=='127.0.0.1'||u.username||u.password||u.search||u.hash||u.pathname!=='/')throw Error('仅允许127.0.0.1本机服务根地址');return u.origin;}
 export class DshClient {
   constructor(settings,{fetchImpl=fetch}={}){this.settings=settings;this.fetch=fetchImpl;this.closed=true;this.webRecords=[];}
-  async request(route,body,{signal,timeout=10000}={}){const c=this.settings(),url=loopback(c.url);const r=await this.fetch(url+route,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+c.token,...(body===undefined?{}:{'Content-Type':'application/json'})},redirect:'error',body:body===undefined?undefined:JSON.stringify(body),signal:signal?AbortSignal.any([signal,AbortSignal.timeout(timeout)]):AbortSignal.timeout(timeout)});const text=await r.text();if(text.length>2000000)throw Error('DSH返回过大');const data=JSON.parse(text);if(!r.ok||data.error){const e=Error(data.error??'DSH连接失败');e.code=data.code;throw e;}return data;}
+  async request(route,body,{signal,timeout=10000}={}){
+    const c=this.settings(),url=loopback(c.url),deadline=AbortSignal.timeout(timeout);
+    let response,raw;
+    try{
+      response=await this.fetch(url+route,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+c.token,...(body===undefined?{}:{'Content-Type':'application/json'})},redirect:'error',body:body===undefined?undefined:JSON.stringify(body),signal:signal?AbortSignal.any([signal,deadline]):deadline});
+      raw=await response.text();
+    }catch(error){
+      signal?.throwIfAborted();
+      const code=deadline.aborted?'DSH_BRIDGE_TIMEOUT':'DSH_BRIDGE_TRANSPORT';
+      throw Object.assign(Error(deadline.aborted?'DSH本机桥接请求超时':'DSH本机桥接连接中断'),{code,cause:error});
+    }
+    let data;
+    if(raw.length<=2000000)try{data=JSON.parse(raw);}catch{}
+    if(!response.ok||data?.error){
+      const code=typeof data?.code==='string'?data.code:response.status===401||response.status===403?'DSH_BRIDGE_AUTH':'DSH_BRIDGE_HTTP';
+      throw Object.assign(Error(data?.error??'DSH本机桥接返回 HTTP '+response.status),{code});
+    }
+    if(!data||typeof data!=='object'||Array.isArray(data))throw Object.assign(Error('DSH本机桥接返回格式无效'),{code:'DSH_BRIDGE_INVALID_RESPONSE'});
+    return data;
+  }
   async start(){const h=await this.request('/health');if(h.protocol!=='xiaoyu-dsh-v1'||!h.ready)throw Error('未连接小鱼DSH插件');this.health=h;this.closed=false;return h;}
   async models(){return (await this.request('/models')).models;}
   async quota(){return this.request('/quota');}

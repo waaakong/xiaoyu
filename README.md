@@ -4,7 +4,7 @@
 
 ## 安装
 
-前往 [Releases](https://github.com/waaakong/xiaoyu/releases/latest) 下载 Windows x64 安装程序，按向导选择安装位置和快捷方式。安装包内含 Electron 与 Node.js 24，无需另外安装 Node 或 WebView2。
+前往 [Releases](https://github.com/waaakong/xiaoyu/releases/latest) 下载 Windows x64 安装程序，按向导选择安装位置和快捷方式。安装包内含 Electron 与 Node.js 24，无需另外安装 Node 或 WebView2。QQ 协议端请按工作台提示从上游获取。
 
 首次启动按向导配置模型引擎与消息通道。QQ、微信登录由用户在各自客户端完成，聊天需逐个授权。空授权列表不会自动回复。
 
@@ -58,7 +58,7 @@ npm test
 npm run package:windows
 ```
 
-生成 `release/xiaoyu-Setup-1.0.0-x64.exe`。构建脚本只收集应用源码、运行依赖和运行时。运行配置、账号认证、数据库、浏览器状态与本机原生验收材料不进入安装包。
+生成 `release/xiaoyu-Setup-2.2.2-x64.exe`。构建脚本只收集应用源码、运行依赖和运行时。运行配置、账号认证、数据库、浏览器状态与本机原生验收材料不进入安装包。
 
 Electron 主进程启用 context isolation 与 renderer sandbox，通过 preload 提供受限窗口 API。本机后端使用独立 Node 进程、随机会话令牌与回环地址提供界面资源。
 

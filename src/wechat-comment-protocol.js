@@ -14,8 +14,8 @@ export function commentPacket({account:from,objectId,remoteKey,authorId,content=
  const originalLegacy=bounded(legacyId??(BigInt(remoteKey)<=0xffffffffn?remoteKey:'0'),0xffffffffn),original64=bounded(id64??(BigInt(remoteKey)>0xffffffffn?remoteKey:'0'),0xffffffffffffffffn);
  if((BigInt(original64)||BigInt(originalLegacy)).toString()!==remoteKey)throw Error('评论引用ID与目标不匹配');bounded(parentLegacyId,0xffffffffn);bounded(parentId64,0xffffffffffffffffn);
  if(recipient&&!user(recipient))throw Error('原评论接收人无效');
- const action=(from,to,nickname,value,time,replyLegacy,commentLegacy,reply64,comment64)=>Buffer.concat([bytes(1,from),bytes(2,to),bytes(3,nickname.slice(0,60)),bytes(4,''),num(5,2),num(6,0),num(7,time),bytes(8,value),num(9,replyLegacy),num(10,commentLegacy),num(11,isNotRichText?1:0),num(12,reply64),num(13,comment64)]);
- const current=action(from,authorId,'',body.trim(),seconds,originalLegacy,'0',original64,'0'),refer=action(authorId,recipient||from,String(author),content,referenceSeconds,parentLegacyId,originalLegacy,parentId64,original64);
+ const action=(from,to,nickname,value,time,replyLegacy,commentLegacy,reply64,comment64,plain=1)=>Buffer.concat([bytes(1,from),bytes(2,to),bytes(3,nickname.slice(0,60)),bytes(4,''),num(5,2),num(6,0),num(7,time),bytes(8,value),num(9,replyLegacy),num(10,commentLegacy),num(11,plain?1:0),num(12,reply64),num(13,comment64)]);
+ const current=action(from,authorId,'',body.trim(),seconds,originalLegacy,'0',original64,'0'),refer=action(authorId,recipient||from,String(author),content,referenceSeconds,parentLegacyId,originalLegacy,parentId64,original64,isNotRichText);
  const group=Buffer.concat([num(1,objectId),num(2,0),bytes(3,current),bytes(4,refer),bytes(5,''),num(6,0)]);
  const base=Buffer.concat([bytes(1,''),num(2,0),bytes(3,'Windows'),num(4,0),bytes(5,'Windows'),num(6,0)]);
  const protobuf=Buffer.concat([bytes(1,base),bytes(2,group),bytes(3,requestId)]),header=Buffer.alloc(44);header.writeUInt32LE(0x344d5958);header.write(requestId,4,36,'ascii');header.writeUInt32LE(protobuf.length,40);

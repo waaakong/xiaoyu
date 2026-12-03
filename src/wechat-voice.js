@@ -31,7 +31,7 @@ export class VoiceEncoder {
   }
 }
 export class WeChatVoiceClient extends WeChatSocialClient {
-  async health(){const h=await this.request('/health');if(h.offlineTest!==false||h.integration!=='XiaoyuVoice-1'||h.pid!==this.session.pid||h.accountDirectory!==this.session.accountDirectory||h.version!=='4.2.0.13'||h.verified!==true)throw Error('微信语音组件身份未核验');return h;}
+  async health(){const h=await this.request('/health'),version=this.session.version??'4.2.0.13';if(!['4.2.0.13','4.2.0.53'].includes(version)||h.offlineTest!==false||h.integration!=='XiaoyuVoice-1'||h.pid!==this.session.pid||h.accountDirectory!==this.session.accountDirectory||h.version!==version||h.verified!==true)throw Error('微信语音组件身份未核验');return h;}
   async submit(packet,{beforeSend=()=>{}}={}){let attempted=false;try{await this.health();beforeSend();attempted=true;const r=await this.request('/voice',packet);if(r.state!=='submitted')throw Error('微信语音提交结果未知，不自动重试');return r;}catch(e){if(!attempted)e.deliveryAttempted=false;throw e;}}
 }
 export function sameVoiceSession(a,b){const x=a?.session,y=b?.session;return !!x&&!!y&&['pid','port','accountDirectory','dllSha256','token'].every(k=>x[k]!==undefined&&x[k]===y[k]);}
