@@ -1,0 +1,33 @@
+#wizard {box-sizing:border-box;width:min(600px,calc(100% - 32px));max-height:min(85vh,760px);padding:22px;overflow:auto;border:1px solid #625369;border-radius:22px;background:linear-gradient(140deg,#29222ef7,#19161efb 58%);color:#ebe3ed;}
+#wizard h2 {margin:3px 0 0;font:500 23px/1.45 Georgia,"Songti SC",SimSun,serif;}
+#wizard .eyebrow,#wizard .guide-copy,#wizard .guide-state,#wizard small {color:#cbbdd0;}
+#wizard .steps {display:flex;gap:8px;margin:16px 0;}
+#wizard .steps[hidden],.guide-resume[hidden],#wizard button[hidden]{display:none;}
+#wizard .steps span {flex:1;font-size:12px;padding:6px 0;border-top:2px solid #514654;}
+#wizard .steps .current {border-color:#e1c1df;color:#f1dcef;}
+#wizard .steps .done {border-color:#a99caf;}
+#wizard .guide-row,#wizard .guide-contact {display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #403745;overflow-wrap:anywhere;}
+#wizard .guide-row strong {min-width:80px;font-weight:550;}
+#wizard .guide-row span {flex:1;min-width:0;}
+#wizard .guide-row button {margin-left:auto;}
+#wizard .guide-contacts {max-height:min(30vh,220px);overflow:auto;margin-bottom:12px;}
+#wizard .guide-contact {cursor:pointer;}
+#wizard .guide-contact input {width:18px;height:18px;accent-color:#d5b8d6;}
+#wizard .guide-contact small {margin-left:auto;}
+#wizard details {margin:14px 0;}
+#wizard summary {cursor:pointer;}
+#wizard .guide-field {display:grid;gap:5px;margin-top:10px;}
+#wizard button,.guide-resume {border-radius:10px;}
+#wizard .secondary,.guide-resume {background:#302835;border:1px solid #584b60;color:#e6d9e8;}
+#wizard .primary {background:#dbc3dc;border:1px solid #e4cee4;color:#251a28;}
+#wizard .guide-error {color:#efd4be;white-space:pre-wrap;}
+#wizard .guide-error:empty {display:none;}
+#wizard .save-bar {position:sticky;bottom:-22px;padding:12px 0;background:#1d1820;display:flex;gap:8px;justify-content:flex-end;}
+#wizard .save-bar button:first-child {margin-right:auto;}
+.guide-resume {margin:8px 16px;padding:8px 16px;align-self:flex-start;}
+@media(max-width:540px){#wizard {padding:16px;}#wizard .guide-row {flex-wrap:wrap;}#wizard .save-bar {bottom:-16px;}}
+
+#overview .guide-entry {float:right;margin:0 0 8px 12px;background:#322937;color:#ecdfef;border:1px solid #5c4c63;}
+#wizard details summary {color:#dbc2df;}
+#wizard .steps span.done {color:#cbbbd0;}
+#wizard .save-bar {margin-inline:0;}
