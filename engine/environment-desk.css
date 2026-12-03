@@ -1,0 +1,64 @@
+#dependencies { gap: 12px; }
+#dependencies .heading { margin: 0; }
+#dependencies .env-summary, #dependencies .env-sheet {
+  background: #19161deF;
+  border: 1px solid #463e4b;
+  border-radius: 16px;
+  min-width: 0;
+}
+#dependencies .env-summary { padding: 16px 20px; background: linear-gradient(115deg,#27212d,#17151b 75%); }
+#dependencies .env-summary-head, #dependencies .env-group-head, #dependencies .env-task-head { display: flex; align-items: center; gap: 10px; }
+#dependencies h2 { font: 500 19px/1.4 Georgia, "Songti SC", SimSun, serif; margin: 0; color: #ebe0ed; }
+#dependencies .env-summary-head > div, #dependencies .env-group-head h2, #dependencies .env-task-head strong { flex: 1; }
+#dependencies .env-orbit { width: 34px; height: 34px; flex: none; border: 1px solid #78677e; border-radius: 50%; display: grid; place-items: center; color: #dfc9e3; position: relative; }
+#dependencies .env-orbit::after { content: ""; position: absolute; inset: 3px; border: 1px dashed #99859f; border-radius: 50%; }
+#dependencies[data-working="true"] .env-orbit::after { animation: env-orbit-spin 8s linear infinite; }
+@keyframes env-orbit-spin { to { transform: rotate(360deg); } }
+#dependencies #envChecked, #dependencies .env-readings dt, #dependencies .env-label p, #dependencies .env-states, #dependencies .env-group-head label, #dependencies #envBytes { font-size: 12px; color: #c7bccc; line-height: 1.55; }
+#dependencies .env-readings { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 14px 0 0; border-top: 1px solid #493f50; padding-top: 12px; }
+#dependencies .env-readings > div + div { padding-left: 14px; border-left: 1px solid #413747; }
+#dependencies .env-readings dd { font-size: 14px; font-weight: 600; margin: 4px 0 0; }
+#dependencies [data-tone="good"] { color: #bbd5c7; }
+#dependencies [data-tone="warn"], #dependencies #envTaskError, #dependencies #envScanError { color: #edc3be; overflow-wrap: anywhere; }
+#dependencies .env-sheet { padding: 14px 20px 4px; }
+#dependencies .env-sheet h2 { font-size: 17px; }
+#dependencies .env-group-head { flex-wrap: wrap; }
+#dependencies .env-group-head label { display: flex; gap: 8px; align-items: center; margin: 0; }
+#dependencies .env-group-head select { min-height: 32px; width: auto; }
+#dependencies .env-row { padding: 12px 0; border-top: 1px solid #3b333f; }
+#dependencies .env-row:first-child { margin-top: 10px; }
+#dependencies .env-line { display: grid; grid-template-columns: minmax(145px,1fr) minmax(125px,.65fr) minmax(130px,auto); align-items: center; gap: 12px; }
+#dependencies .env-label { min-width: 0; overflow-wrap: anywhere; }
+#dependencies .env-label p { margin: 3px 0 0; }
+#dependencies .env-row[data-standby="true"] .env-label strong { color: #c0b3c6; font-weight: 500; }
+#dependencies .env-states, #dependencies .env-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+#dependencies .env-actions { justify-content: flex-end; }
+#dependencies .env-actions a { color: #cdbbd3; font-size: 12px; text-underline-offset: 3px; }
+#dependencies button { min-height: 34px; border-radius: 9px; padding: 5px 11px; }
+#dependencies .env-actions button, #dependencies #dependencyDiagnose, #dependencies #dependencyCancel {
+  background: #302934; border: 1px solid #56495c; color: #e2d4e6; box-shadow: none;
+}
+#dependencies .env-actions button:hover:enabled, #dependencies #dependencyDiagnose:hover:enabled, #dependencies #dependencyCancel:hover:enabled { background: #413546; }
+#dependencies #dependencyRefresh { background: #d6bfd7; color: #271c2b; border-color: transparent; }
+#dependencies button:disabled { opacity: .6; }
+#dependencies .env-task { background: #211d26; border-left: 2px solid #a68cae; border-radius: 8px; margin-top: 9px; padding: 10px 12px; overflow-wrap: anywhere; }
+#dependencies .env-task-head strong { font-size: 13px; }
+#dependencies .env-task progress { width: 100%; height: 6px; accent-color: #cab0d1; }
+#dependencies .env-task details { margin-top: 6px; }
+#dependencies .env-task summary { color: #d2bdd7; cursor: pointer; }
+#dependencies .env-task pre { max-height: 180px; overflow: auto; white-space: pre-wrap; }
+#dependencies .env-copy { position: fixed; opacity: 0; }
+#dependencies [hidden] { display: none !important; }
+body.reduced-motion #dependencies .env-orbit::after, body.low-effects #dependencies .env-orbit::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { #dependencies[data-working] .env-orbit::after { animation: none; } }
+@media (max-width: 740px) {
+  #dependencies .env-line { grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; }
+  #dependencies .env-states { grid-column: 1; }
+  #dependencies .env-actions { grid-area: 1 / 2 / 3 / 3; flex-direction: column; }
+}
+@media (max-width: 510px) {
+  #dependencies .env-summary, #dependencies .env-sheet { padding-inline: 12px; }
+  #dependencies .env-summary-head { flex-wrap: wrap; }
+  #dependencies .env-summary-head > div { flex-basis: calc(100% - 54px); }
+  #dependencies .env-readings > div + div { padding-left: 8px; }
+}

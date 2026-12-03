@@ -1,0 +1,28 @@
+<section id="dependencies" class="page" hidden>
+  <div class="heading compact"><h1>环境与依赖</h1><p>检测本机环境，按需准备 Python 和语音相关依赖。</p></div>
+  <div class="env-summary">
+    <div class="env-summary-head">
+      <span class="env-orbit" aria-hidden="true">✧</span>
+      <div><h2>环境检查台</h2><span id="envChecked">等待读取检测结果</span></div>
+      <button id="dependencyRefresh" type="button">重新检测</button>
+      <button id="dependencyDiagnose" type="button">复制诊断</button>
+    </div>
+    <dl class="env-readings">
+      <div><dt>基础环境</dt><dd id="envRuntime">待检测</dd></div>
+      <div><dt>微信通道</dt><dd id="envWechat">待检测</dd></div>
+      <div><dt>默认引擎</dt><dd id="envEngine">待检测</dd></div>
+    </dl>
+    <p id="envScanError" role="status" hidden></p>
+  </div>
+  <div class="env-sheet" id="envCore" hidden><h2>运行与连接</h2><div id="envCoreRows"></div></div>
+  <div class="env-sheet" id="envOptional" hidden>
+    <div class="env-group-head"><h2>可选能力</h2><label>Python 包下载源 <select id="dependencyIndex"><option value="official">官方 PyPI</option><option value="aliyun">阿里云镜像</option></select></label></div>
+    <div id="envOptionalRows"></div>
+  </div>
+  <div id="envTask" class="env-task" hidden>
+    <div class="env-task-head"><strong id="envTaskState" role="status"></strong><button id="dependencyCancel" type="button" hidden>取消准备</button></div>
+    <progress id="dependencyProgress" aria-label="当前准备步骤进度" hidden></progress>
+    <span id="envBytes"></span><p id="envTaskError" hidden></p>
+    <details id="envDetails" hidden><summary>准备日志</summary><pre id="dependencyLog"></pre></details>
+  </div>
+</section>

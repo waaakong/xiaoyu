@@ -10,7 +10,7 @@ async function startEngine(){
  const node=app.isPackaged?path.join(process.resourcesPath,'runtime','node.exe'):'node';
  await fs.mkdir(workspace,{recursive:true});
  const marker=path.join(workspace,'.vesper-build');
- const build=app.getVersion()+'-voice-studio-1';
+ const build=app.getVersion()+'-env-desk-1-voice-studio-1';
  if((await fs.readFile(marker,'utf8').catch(()=>''))!==build||!app.isPackaged){
    for(const name of await fs.readdir(source)){
      if(name==='persona.md' && await fs.stat(path.join(workspace,name)).catch(()=>null))continue;
@@ -47,7 +47,7 @@ function bindStation(window){
    if(event.sender!==window.webContents||event.senderFrame!==window.webContents.mainFrame||event.senderFrame.url!=='vesper://app/index.html')throw Error('窗口来源无效');
    if(['introVoiceState','readIntroVoice','generateIntroVoice'].includes(action))return introVoice(action,data);
    if(action==='panel'){
-     const downloads={edge:'https://www.microsoft.com/edge/download',webview2:'https://developer.microsoft.com/microsoft-edge/webview2/',dotnet:'https://dotnet.microsoft.com/download/dotnet-framework',python:'https://www.python.org/downloads/',wechat:'https://pc.weixin.qq.com/',codex:'https://openai.com/codex/',voice:'https://github.com/RVC-Boss/GPT-SoVITS',speech:'https://github.com/QwenAudio/SenseVoice'};
+     const downloads={edge:'https://www.microsoft.com/edge/download',webview2:'https://developer.microsoft.com/microsoft-edge/webview2/',dotnet:'https://dotnet.microsoft.com/download/dotnet-framework',python:'https://www.python.org/downloads/',wechat:'https://pc.weixin.qq.com/',codex:'https://openai.com/codex/',voice:'https://breezeblue.ai/',speech:'https://github.com/QwenAudio/SenseVoice'};
      if(data.kind==='dependency'&&Object.hasOwn(downloads,data.key))return shell.openExternal(downloads[data.key]);
      throw Error('不支持的管理入口');
    }
