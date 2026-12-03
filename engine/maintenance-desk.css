@@ -1,0 +1,47 @@
+#maintenance { --bk-line:#4b414f; --bk-ink:#e9e1ea; --bk-muted:#beafc2; color:var(--bk-ink); }
+#maintenance .bk-head, #maintenance .bk-file, #maintenance .bk-dialog footer { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+#maintenance .bk-head { justify-content:space-between; margin:0 0 16px; }
+#maintenance h2, #maintenance h3 { color:var(--bk-ink); margin:0; font-family:Georgia,"Songti SC",SimSun,serif; font-weight:500; }
+#maintenance h2 { font-size:24px; }
+#maintenance h3 { font-size:18px; }
+#maintenance p, #maintenance time, #maintenance small { color:var(--bk-muted); font-size:13px; line-height:1.6; }
+#maintenance p { margin:6px 0 0; }
+#maintenance .bk-vault, #maintenance .bk-card { padding:18px 20px; border:1px solid var(--bk-line); border-radius:16px; min-width:0; }
+#maintenance .bk-vault { display:grid; grid-template-columns:54px minmax(0,1fr) auto; align-items:center; gap:14px; background:linear-gradient(115deg,#332738,#201b25 60%,#19161e); }
+#maintenance .bk-emblem { color:#d2b9d3; line-height:0; }
+#maintenance .bk-emblem svg { width:100%; }
+#maintenance .bk-file { grid-column:1/-1; padding-top:12px; border-top:1px solid var(--bk-line); font-size:13px; }
+#maintenance .bk-file code { flex-basis:100%; font-size:12px; color:var(--bk-muted); user-select:all; overflow-wrap:anywhere; }
+#maintenance button { max-width:100%; }
+#maintenance .bk-secondary { background:#302934; color:#e5d9e7; border:1px solid #554959; border-radius:9px; padding:6px 12px; min-height:34px; }
+#maintenance .bk-secondary:hover { background:#403546; }
+#maintenance .bk-primary { background:#d9c0d7; color:#231b26; border:1px solid #e3cce0; }
+#maintenance button:disabled { opacity:.5; }
+#maintenance .bk-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:14px; }
+#maintenance .bk-card { margin-top:14px; background:#19161ef2; }
+#maintenance .bk-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0 0; }
+#maintenance .bk-filters label { display:grid; gap:4px; color:var(--bk-muted); font-size:12px; min-width:0; }
+#maintenance .bk-filters select { width:100%; min-width:0; }
+#maintenance .bk-export, #maintenance .bk-index { display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+#maintenance .bk-export > button, #maintenance .bk-index > button { margin-top:auto; align-self:flex-start; }
+#maintenance .bk-range { padding-bottom:8px; }
+#maintenance .bk-counts { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:13px; margin:6px 0; }
+#maintenance .bk-row, #maintenance .bk-event { width:100%; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.7fr) auto; align-items:center; gap:12px; padding:10px 4px; border:0; border-top:1px solid #39313e; border-radius:0; background:transparent; text-align:left; }
+#maintenance .bk-row:first-child { margin-top:10px; }
+#maintenance .bk-row:hover, #maintenance .bk-row:focus-visible { background:#322936; }
+#maintenance .bk-row span, #maintenance .bk-row strong, #maintenance .bk-event small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#maintenance .bk-row span { color:var(--bk-muted); font-size:12px; font-weight:400; }
+#maintenance summary { cursor:pointer; }
+#maintenance .bk-log[open] summary { margin-bottom:10px; }
+#maintenance .bk-dialog { box-sizing:border-box; width:min(520px,calc(100% - 32px)); max-height:80vh; overflow:auto; padding:24px; background:linear-gradient(145deg,#302735f5,#19161cf5); backdrop-filter:blur(18px); border:1px solid #65576a; border-radius:22px; color:var(--bk-ink); }
+#maintenance .bk-dialog::backdrop { background:#08060bb3; }
+#maintenance .bk-dialog footer { justify-content:flex-end; }
+#maintenance .bk-body { white-space:pre-wrap; overflow-wrap:anywhere; margin:16px 0 20px; line-height:1.7; }
+#maintenance h2, #maintenance .bk-space { overflow-wrap:anywhere; }
+@media (max-width:780px) {
+  #maintenance .bk-grid { grid-template-columns:1fr; gap:0; }
+  #maintenance .bk-vault { grid-template-columns:40px minmax(0,1fr); }
+  #maintenance .bk-create { grid-column:1/-1; }
+  #maintenance .bk-row, #maintenance .bk-event { grid-template-columns:1fr auto; gap:4px 8px; }
+  #maintenance .bk-row strong, #maintenance .bk-event > span { grid-column:1/-1; }
+}
